@@ -279,35 +279,43 @@ function build(){
 const vol=()=>{if(mg)mg.gain.setTargetAtTime(($('vol').value/100)**2*.8,ctx.currentTime,.02)};
 const lvl=(g,v)=>{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(v,ctx.currentTime,.004)};
 /* 每段：頻率、秒數、是否滑音 */
-const WP=.87; /* 長鳴音音高，1 是錄影原音 */
-const WT=.7,HT=1.2; /* 長鳴音、高低音每段長度的倍數，1 是錄影原速 */
+const HT=1.2; /* 高低音每段長度的倍數，1 是錄影原速 */
+/* 長鳴音：照實車出勤錄影量的曲線，每點是 [秒, 頻率]。上去先快後慢、在高點撐住，下來先快後慢 */
+const WP=1, /* 長鳴音音高，1 是錄影原音 */
+  UP=[[.1,700],[.2,850],[.3,960],[.4,1060],[.5,1140],[.65,1240],[.8,1335],[1,1420],[1.2,1480],[1.5,1540]],
+  DN=[[.15,1468],[.25,1350],[.35,1255],[.45,1145],[.55,1065],[.65,1005],[.85,910],[1.05,845],[1.25,785],[1.55,710],[1.75,672],[1.95,640],[2.4,585]];
+/* j：按完警笛或喇叭要接回來時，從哪個頻率接；長鳴音直接接在下降段 */
 const TONE={
   *yelp(){for(;;){yield[1520,.09,1];yield[740,.235,1]}},
-  *wail(){let d=.5;for(;;){for(const[f,t]of[[1223,d],[1045,.6],[922,.6],[828,.6],[700,1],[1017,.4],[1520,1.1]])yield[f*WP,t*WT,1];d=.7}},
-  *hilo(){yield[611,.4*HT,0];for(;;){yield[958,.55*HT,0];yield[710,.4*HT,0]}},
-  *euro(){for(;;){yield[435,.6,0];yield[580,.6,0]}}
+  *wail(j){let dn=!!j,f=j/WP||0;for(;;){let t=0;for(const[a,q]of dn?DN:UP){if(!f||q<f){yield[q*WP,a-t,1];f=0}t=a}dn=!dn}},
+  *hilo(j){if(!j)yield[611,.4*HT,0];for(;;){yield[958,.55*HT,0];yield[710,.4*HT,0]}},
+  *euro(j){if(j)yield[580,.6,0];for(;;){yield[435,.6,0];yield[580,.6,0]}}
 };
+const LOW={hilo:[710,.45],euro:[435,.55],yelp:[740,.3]}; /* 放開警笛後滑到的音和秒數，再接回原本的節奏 */
 function hush(){clearInterval(loop);clearTimeout(back);if(osc){osc.frequency.cancelScheduledValues(0);lo.frequency.cancelScheduledValues(0);lvl(og,0);lvl(hg,0);lvl(lg,0)}}
 const low=()=>is($('lm')),mix=()=>{lvl(og,low()?.16:.5);lvl(lg,low()?.62:0)};
-function resume(){
+function resume(j=0){
   hush();const T=TONE[POS[pos][0]];if(!pw||!T)return;
-  gen=T();nt=ctx.currentTime+.03;const f0=pos===2?740:pos===3?TOP*WP:TOP;osc.frequency.setValueAtTime(f0,ctx.currentTime);lo.frequency.setValueAtTime(f0/4,ctx.currentTime);
+  gen=T(j);nt=ctx.currentTime+.03;const f0=j||(pos===2?740:pos===3?585*WP:TOP);osc.frequency.setValueAtTime(f0,ctx.currentTime);lo.frequency.setValueAtTime(f0/4,ctx.currentTime);
   const fill=()=>{while(nt<ctx.currentTime+.6){const[f,d,s]=gen.next().value;for(const[P,q]of[[osc.frequency,f],[lo.frequency,f/4]]){if(s)P.exponentialRampToValueAtTime(q,nt+d);else{P.setValueAtTime(q,nt);P.setValueAtTime(q,nt+d-.001)}}nt+=d}};
   fill();loop=setInterval(fill,100);mix();
 }
+const glide=(a,b,d,t=ctx.currentTime)=>{for(const[P,m]of[[osc.frequency,1],[lo.frequency,.25]]){P.cancelScheduledValues(0);P.setValueAtTime(a*m,t);P.exponentialRampToValueAtTime(b*m,t+d)}};
 function down(k){
   if(!pw){$('hint').textContent='請先開電源';return}
   if(held)return;const quiet=!TONE[POS[pos][0]],f=osc.frequency.value,coast=back&&held==='';
-  hush();held=k;$(k).classList.add('dn');const t=ctx.currentTime;
-  if(k==='horn')lvl(hg,1.1);else{osc.frequency.setValueAtTime(quiet&&!coast?450:Math.max(450,f),t);osc.frequency.exponentialRampToValueAtTime(TOP,t+(quiet?.8:.05));lvl(og,.5)}
+  hush();held=k;$(k).classList.add('dn');
+  if(k==='horn')lvl(hg,1.1);else{glide(quiet&&!coast?450:Math.max(435,f),pos===3?1540*WP:TOP,quiet?.8:.3);mix()}
   back=0;
 }
 function up(){
   if(!held)return;const k=held;held='';$(k).classList.remove('dn');if(!pw)return;
-  if(k==='horn')return resume();
-  const q=!TONE[POS[pos][0]],t=ctx.currentTime,f=Math.max(450,osc.frequency.value);
-  osc.frequency.cancelScheduledValues(0);osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(q?450:890,t+(q?4:2));
-  back=setTimeout(()=>{back=0;resume()},q?4000:2000);
+  const id=POS[pos][0],L=LOW[id];
+  if(k==='horn')return resume(L&&id!=='yelp'?L[0]:0);
+  const f=Math.max(435,osc.frequency.value);
+  if(id==='wail')return resume(f);
+  const[q,d]=L||[450,4];glide(f,q,d);
+  back=setTimeout(()=>{back=0;resume(L?q:0)},d*1000);
 }
 for(const k of['horn','sir']){
   const b=$(k);b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}down(k)};
@@ -553,7 +561,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-12';
+(()=>{const VER='20261231-13';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
