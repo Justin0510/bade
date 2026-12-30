@@ -59,7 +59,8 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 .kn,.kb{position:absolute;left:50%;pointer-events:none}.kn{transition:transform .09s cubic-bezier(.2,1.9,.6,1)}.kn{pointer-events:auto;touch-action:none;cursor:grab;border-radius:50%;-webkit-user-select:none;user-select:none}.kn:active{cursor:grabbing}.hw{position:relative;display:grid}#con *{-webkit-tap-highlight-color:transparent}#con .hz{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}#con #dial .hz,#con #ld .hz{inset:auto;width:84px;height:50px;margin:-25px 0 0 -42px}#con #ld .hz{width:76px;height:46px;margin:-23px 0 0 -38px}.kb{overflow:visible}.kb circle.dt{fill:#4a5159}.kb circle.dt.on{fill:#ffb000;filter:drop-shadow(0 0 5px #ffb000)}
 
 .sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#con .sw button{min-height:52px;padding:2px;font-size:15px;line-height:1.25}.sw small{display:block;font-size:13px;font-weight:400}#con #lb,#con #lb[aria-pressed=true]{background:none;border:0;box-shadow:none;padding:0;min-height:0;display:grid;justify-items:center;gap:5px;font-size:13px;line-height:1;color:#8b939b}#con.glow #lb{color:#b6ff3c;text-shadow:0 0 10px rgba(130,255,30,.8)}
-.tt{position:relative}.rk{position:absolute;left:0;bottom:calc(100% + 8px)}@media(min-width:800px){.rk{position:static;grid-column:1/-1;justify-self:center}}#lb svg{display:block;width:60px;height:76px;filter:drop-shadow(0 2px 3px #0008)}#lb .r1,#lb[aria-pressed=true] .r0{display:none}#lb[aria-pressed=true] .r1{display:inline}#con.glow #lb .bk{opacity:.5}#lb .bk{opacity:0}
+.tt{position:relative}.rk{position:absolute;left:0;bottom:calc(100% + 8px)}.vk{position:absolute;right:-4px;bottom:calc(100% + 6px);display:grid;justify-items:center;gap:2px;font-size:12.5px;line-height:1;color:#c4c8cd;white-space:nowrap}.vk b{color:#fff;font-variant-numeric:tabular-nums}#vk{display:block;width:68px;height:68px;overflow:visible;touch-action:none;cursor:grab;border-radius:50%}#vk:active{cursor:grabbing}#vk:focus:not(:focus-visible){outline:0}#vt{stroke:#4a5159;stroke-width:9;stroke-linecap:round}#vt .o{stroke:#ffb000}#vp{transition:transform .09s cubic-bezier(.2,1.9,.6,1)}
+@media(min-width:800px){.rk{position:static;grid-column:1;justify-self:center}.vk{position:static;grid-column:3;justify-self:center;align-self:end}}#lb svg{display:block;width:60px;height:76px;filter:drop-shadow(0 2px 3px #0008)}#lb .r1,#lb[aria-pressed=true] .r0{display:none}#lb[aria-pressed=true] .r1{display:inline}#con.glow #lb .bk{opacity:.5}#lb .bk{opacity:0}
 #con #ng[aria-pressed=true]{background:#e8e8e8;color:#1b1b1b}
 .veh{display:grid;grid-template-columns:auto auto auto;gap:3px;padding:3px;border-radius:11px;background:#121417;margin-left:auto}#con .veh button{min-height:38px;padding:0 9px;border:0;border-radius:8px;background:none;font-size:15px;color:#c4c8cd;white-space:nowrap}#con .veh [aria-pressed=true]{background:#e9edf0;color:#1b1b1b}
 .ln2{fill:#737d84}.l2{fill:#a9b3b9}:is(#bar,#sb) .l .ln2{fill:#ff3218}:is(#bar,#sb) .l .l2{fill:#fffbd8}#bar.wh .wm.l .ln2{fill:#dbe7f6}#bar.wh .wm.l .l2{fill:#fff}#bar.wh .wm.l .rf:last-child{fill:url(#gww)}:is(#bar,#sb) .hx .ln{fill:#5a0d18;opacity:.35}:is(#bar,#sb) .hx.l .ln{fill:#ffee88;opacity:1}:is(#bar,#sb) .hx .ld{fill:#fffee6}
@@ -78,12 +79,12 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 <div id="stage" aria-hidden="true"><div id="bar"></div><div class="ar"><svg id="aL" viewBox="0 0 60 44"><path d="M4 22L28 3V14H56V30H28V41Z"/></svg><svg id="aR" viewBox="0 0 60 44"><path d="M56 22L32 3V14H4V30H32V41Z"/></svg></div></div>
 <div class="cols">
 <div class="box"><h2>燈光</h2><div class="lg"><div id="ld"><svg id="lk" class="kn" viewBox="-100 -100 200 200"></svg></div></div>
-<div class="tt"><div class="rk"><button id="lb" aria-pressed="true"><span>警示燈</span><svg viewBox="0 0 60 76" aria-hidden="true"><defs><linearGradient id="rkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f33"/><stop offset=".12" stop-color="#15171a"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient><linearGradient id="rku" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#24282c"/></linearGradient><linearGradient id="rkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16181b"/><stop offset="1" stop-color="#0e1012"/></linearGradient></defs><rect x="1" y="1" width="58" height="74" rx="4" fill="url(#rkf)" stroke="#3a4046"/><path class="bk" d="M3 2.2H57" stroke="#9cff2a" stroke-width="1.6"/><rect x="7" y="5" width="46" height="66" rx="2.5" fill="#000"/><path d="M53 7V69M9 71H51" stroke="#33383d" stroke-width="1"/><g class="r0"><path d="M12 8H48Q50 8 50 10L49 35H11L10 10Q10 8 12 8Z" fill="url(#rku)"/><path d="M11 35H49V67H11Z" fill="url(#rkd)"/><path d="M11 35H49" stroke="#5d656d" stroke-width="1"/><path d="M12 8.6H48" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 63H49V67H11Z" fill="#000" opacity=".7"/><path d="M30 15V28" stroke="#8d959c" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="50" r="6.2" fill="none" stroke="#fff" stroke-width="2.6"/></g><g class="r1"><path d="M11 9H49V41H11Z" fill="url(#rkd)"/><path d="M11 41H49L50 66Q50 68 48 68H12Q10 68 10 66Z" fill="url(#rku)"/><path d="M11 41H49" stroke="#5d656d" stroke-width="1"/><path d="M11 67.4H49" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 9H49V14H11Z" fill="#000" opacity=".7"/><path d="M30 19V33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="54" r="6.2" fill="none" stroke="#8d959c" stroke-width="2.4"/></g></svg></button></div><button id="tl" class="tn" aria-pressed="false" aria-label="左方向燈">◄ 左轉</button><button id="tb" class="tn" aria-pressed="false" aria-label="雙黃燈"><svg viewBox="0 0 48 42" width="40" height="35" aria-hidden="true"><path d="M24 4L45 39H3Z M24 17L34 33H14Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button><button id="tr" class="tn" aria-pressed="false" aria-label="右方向燈">右轉 ►</button></div></div>
+<div class="tt"><div class="rk"><button id="lb" aria-pressed="true"><span>警示燈</span><svg viewBox="0 0 60 76" aria-hidden="true"><defs><linearGradient id="rkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f33"/><stop offset=".12" stop-color="#15171a"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient><linearGradient id="rku" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#24282c"/></linearGradient><linearGradient id="rkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16181b"/><stop offset="1" stop-color="#0e1012"/></linearGradient></defs><rect x="1" y="1" width="58" height="74" rx="4" fill="url(#rkf)" stroke="#3a4046"/><path class="bk" d="M3 2.2H57" stroke="#9cff2a" stroke-width="1.6"/><rect x="7" y="5" width="46" height="66" rx="2.5" fill="#000"/><path d="M53 7V69M9 71H51" stroke="#33383d" stroke-width="1"/><g class="r0"><path d="M12 8H48Q50 8 50 10L49 35H11L10 10Q10 8 12 8Z" fill="url(#rku)"/><path d="M11 35H49V67H11Z" fill="url(#rkd)"/><path d="M11 35H49" stroke="#5d656d" stroke-width="1"/><path d="M12 8.6H48" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 63H49V67H11Z" fill="#000" opacity=".7"/><path d="M30 15V28" stroke="#8d959c" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="50" r="6.2" fill="none" stroke="#fff" stroke-width="2.6"/></g><g class="r1"><path d="M11 9H49V41H11Z" fill="url(#rkd)"/><path d="M11 41H49L50 66Q50 68 48 68H12Q10 68 10 66Z" fill="url(#rku)"/><path d="M11 41H49" stroke="#5d656d" stroke-width="1"/><path d="M11 67.4H49" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 9H49V14H11Z" fill="#000" opacity=".7"/><path d="M30 19V33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="54" r="6.2" fill="none" stroke="#8d959c" stroke-width="2.4"/></g></svg></button></div><div class="vk"><span>音量 <b id="vol-o"></b></span><input id="vol" type="range" min="0" max="100" step="10" value="50" hidden><svg id="vk" viewBox="-104 -104 208 208" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100"><defs><radialGradient id="vkd" cx=".38" cy=".26" r=".85"><stop offset="0" stop-color="#4b5057"/><stop offset=".45" stop-color="#1d2024"/><stop offset="1" stop-color="#08090a"/></radialGradient></defs><circle r="104" fill="none" pointer-events="all"/><g id="vt"><path d="M0 -92V-100" transform="rotate(-135)"/><path d="M0 -92V-100" transform="rotate(-108)"/><path d="M0 -92V-100" transform="rotate(-81)"/><path d="M0 -92V-100" transform="rotate(-54)"/><path d="M0 -92V-100" transform="rotate(-27)"/><path d="M0 -92V-100" transform="rotate(0)"/><path d="M0 -92V-100" transform="rotate(27)"/><path d="M0 -92V-100" transform="rotate(54)"/><path d="M0 -92V-100" transform="rotate(81)"/><path d="M0 -92V-100" transform="rotate(108)"/><path d="M0 -92V-100" transform="rotate(135)"/></g><ellipse cx="3" cy="10" rx="78" ry="77" fill="#000" opacity=".5"/><circle r="78" fill="#060708"/><circle r="74" fill="url(#vkd)"/><path d="M-50 -42A65 65 0 0 1 8 -64" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><g id="vp"><path d="M0 -68V-28" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g></svg></div><button id="tl" class="tn" aria-pressed="false" aria-label="左方向燈">◄ 左轉</button><button id="tb" class="tn" aria-pressed="false" aria-label="雙黃燈"><svg viewBox="0 0 48 42" width="40" height="35" aria-hidden="true"><path d="M24 4L45 39H3Z M24 17L34 33H14Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button><button id="tr" class="tn" aria-pressed="false" aria-label="右方向燈">右轉 ►</button></div></div>
 <div class="box"><div class="pw" style="margin-top:0"><div aria-live="polite"><h2 id="now" style="font-size:24px;margin:0">電源關閉</h2><p id="hint">按電源開機</p></div><div class="veh"><button id="vF" aria-pressed="true">消防車</button><button id="vA" aria-pressed="false">救護車</button><button id="vN" aria-pressed="false">新式</button></div><button id="pow" aria-pressed="false">電源</button></div>
 <div id="dial"><svg id="knob" class="kn" viewBox="-100 -100 200 200"></svg></div>
 <div id="more"><button id="lm" aria-pressed="false">低頻模式<small>可搭配任何警笛音</small></button></div>
 <div class="hold"><button id="horn">喇叭<small>HORN，按住</small></button><button id="sir">警笛<small>SIREN，按住再放</small></button></div>
-<div class="r"><label for="vol">音量 <b id="vol-o" style="color:#fff"></b></label><input id="vol" type="range" min="0" max="100" step="5" value="50"></div></div></div>
+</div></div>
 <p class="note">模擬用，勿在道路上播放。燈光會快閃，有癲癇或怕閃光者勿看。</p>
 </div></section>
 
@@ -145,7 +146,7 @@ nav button{min-height:44px}
 .cols>.box+.box{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.cols .pw,#dial,.hold{grid-column:1/-1}.pw{margin:0}#con #pow{min-height:42px;min-width:80px}#now{font-size:20px!important}#hint{margin:0;font-size:13px}
 #con #dial{height:208px;grid-row:2;margin-top:var(--gp,0px)}#con .cols>.box+.box{margin-top:calc(6px + var(--gp,0px))}
 /* 低頻在聲音旋鈕左上角、音量在右上角，省一整排，矮螢幕才不用縮太小 */
-#con #more{grid-area:2/1;align-self:start;justify-self:start;margin:calc(4px + var(--gp,0px)) 0 0;z-index:1}#con #more #lm{min-height:38px;width:80px;font-size:15px;padding:0}#lm small{display:none}.cols .r{grid-area:2/2;align-self:start;justify-self:end;width:84px;margin-top:calc(4px + var(--gp,0px));z-index:1}.cols .r label{margin:0;font-size:13px;line-height:16px}.cols input[type=range]{height:24px}
+#con #more{grid-area:2/1;align-self:start;justify-self:start;margin:calc(4px + var(--gp,0px)) 0 0;z-index:1}#con #more #lm{min-height:38px;width:80px;font-size:15px;padding:0}#lm small{display:none}
 .hold{grid-row:3;margin:calc(6px + var(--gp,0px)) 0 0}#con .hold button{min-height:calc(58px + var(--ex,0px));font-size:18px}.hold small{font-size:13px}#con .note{margin:5px 0 0;font-size:12px;line-height:1.4;text-align:center}
 header{padding:10px 0 8px}.seg{margin:8px 0 10px}#call{font-size:clamp(30px,9.4vw,44px)}dl{margin:6px 0 10px;font-size:18px}dt{line-height:28px}#play{min-height:52px}#steps{margin-top:10px}#msg{margin-top:2px}
 main.w{padding-top:12px;padding-bottom:8px;gap:12px}main .two:first-of-type,main>.two{grid-template-columns:2fr 3fr;gap:10px}main label{margin-bottom:3px;font-size:14px}main input[type=text]{min-height:44px;padding:0 10px}#chips button{min-height:40px}#chips{gap:6px;margin-bottom:6px}summary{min-height:44px;line-height:44px}main .note{font-size:12px;line-height:1.4}.adv .ck{margin:0}
@@ -256,7 +257,7 @@ $('dial').insertAdjacentHTML('beforeend',POS.map((p,i)=>`<button data-i="${i}" s
 function show(){
   $('pow').setAttribute('aria-pressed',pw);$('knob').style.transform=`rotate(${A[pos]}deg)`;lit('knob',pw?pos:-1);$('con').classList.toggle('glow',pw);
   all('#dial button').forEach((b,i)=>b.setAttribute('aria-pressed',pw&&i===pos));
-  $('now').textContent=pw?POS[pos][1]:'電源關閉';$('hint').textContent=pw?POS[pos][3]:'按電源開機';$('vol-o').textContent=$('vol').value+'%';
+  $('now').textContent=pw?POS[pos][1]:'電源關閉';$('hint').textContent=pw?POS[pos][3]:'按電源開機';volShow();
 }
 const HORN=[[0.0,0.128,0.049,0.085,-0.998,0.265,-2.246,0.115,0.671,-0.907,-0.252,-0.35,0.266,-0.114,0.09,-0.086,0.148,-0.287,0.175,0.269,0.208,0.124,0.029,-0.117,-0.124,0.063,0.024,-0.119,-0.031,0.102,-0.056,-0.071,-0.057,-0.019,-0.023,0.025,0.035,-0.031,-0.022,0.03,-0.004,0.013,-0.016,0.015,0.011],[0.0,0.152,-0.063,0.157,0.739,-1.658,-0.744,-0.015,0.153,-0.188,-0.363,0.123,0.218,0.427,-0.281,-0.273,-0.23,-0.005,0.196,-0.13,0.035,0.196,-0.178,-0.156,0.082,-0.147,0.118,0.047,0.091,0.007,-0.052,-0.017,-0.021,0.055,0.043,-0.039,0.017,0.021,0.023,0.005,-0.026,-0.017,0.01,0.007,-0.009]];
 let ho;function hornWave(){if(!ho)return;const[c,q]=HORN;ho.setPeriodicWave(ctx.createPeriodicWave(Float32Array.from(c),q?Float32Array.from(q):new Float32Array(c.length)))}
@@ -272,6 +273,8 @@ function build(){
   const h=ho=ctx.createOscillator();hornWave();h.frequency.value=150.4;h.connect(hg);hg.connect(mg);
   f.connect(mg);mg.connect(ctx.destination);osc.start();h.start();
 }
+/* 音量旋鈕：一格 10%，從左下轉到右下共 270 度；數值存在隱藏的 #vol */
+const volShow=()=>{const v=+$('vol').value;$('vol-o').textContent=v+'%';$('vp').setAttribute('style',`transform:rotate(${v*2.7-135}deg)`);all('#vt path').forEach((e,i)=>e.classList.toggle('o',v>0&&i*10<=v));$('vk').setAttribute('aria-valuenow',v)};
 const vol=()=>{if(mg)mg.gain.setTargetAtTime(($('vol').value/100)**2*.8,ctx.currentTime,.02)};
 const lvl=(g,v)=>{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(v,ctx.currentTime,.004)};
 /* 每段：頻率、秒數、是否滑音 */
@@ -325,7 +328,7 @@ function off(){up();pw=false;pos=0;hush();back=0;light();show()}
 $('pow').onclick=()=>{if(pw)return off();stop();build();vol();pw=true;resume();light();show()};
 all('#dial button').forEach((b,i)=>b.onclick=()=>{pos=i;if(pw){up();ctx.resume();resume()}show();if(!pw)$('hint').textContent='已轉到'+POS[i][1]});
 $('lm').onclick=()=>{tog($('lm'),!low());if(pw&&!held&&!back&&TONE[POS[pos][0]])mix()};
-$('vol').addEventListener('input',()=>{$('vol-o').textContent=$('vol').value+'%';vol()});
+$('vol').addEventListener('input',()=>{volShow();vol()});
 const tog=(b,v)=>b.setAttribute('aria-pressed',v),is=b=>b.getAttribute('aria-pressed')==='true';
 /* 燈條：六顆全紅，每顆每秒最多閃三次 */
 /* 流動：從一頭進、另一頭出，全暗一下才重來，不會頭尾同時亮 */
@@ -487,6 +490,15 @@ function thud(){ /* 卡入聲，含低頻撞擊，手拿著感覺得到 */
 function detent(){buzz(28);thud()}
 /* 用手指轉：每轉 STEP 度就跳一格，沒到就完全不動；輕點一下跳下一格 */
 const STEP=26;
+{const e=$('vk');let on=false,last=0,acc=0,moved=0;
+  const at=v=>{const r=e.getBoundingClientRect();return Math.atan2(v.clientX-r.left-r.width/2,r.top+r.height/2-v.clientY)*180/Math.PI};
+  const add=k=>{const o=+$('vol').value,v=Math.max(0,Math.min(100,o+k*10));if(v===o)return false;$('vol').value=v;$('vol').dispatchEvent(new Event('input'));detent();return true};
+  e.addEventListener('pointerdown',v=>{v.preventDefault();on=true;try{e.setPointerCapture(v.pointerId)}catch(x){}last=at(v);acc=moved=0;if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume()});
+  e.addEventListener('pointermove',v=>{if(!on)return;const q=at(v),d=((q-last+540)%360)-180;last=q;moved+=Math.abs(d);acc+=d;while(Math.abs(acc)>=STEP){const s=Math.sign(acc);acc-=s*STEP;if(!add(s)){acc=0;break}}});
+  e.addEventListener('pointerup',v=>{if(on&&moved<4)add(at(v)<0?-1:1);on=false}); /* 點左半邊小一格、右半邊大一格 */
+  e.addEventListener('pointercancel',()=>{on=false});
+  e.addEventListener('keydown',v=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[v.key];if(k){v.preventDefault();add(k)}});
+}
 function spin(id,ang,get,set){
   const e=$(id);let on=false,last=0,acc=0,moved=0,n=0;
   const at=v=>{const r=e.getBoundingClientRect();return Math.atan2(v.clientX-r.left-r.width/2,r.top+r.height/2-v.clientY)*180/Math.PI};
@@ -519,7 +531,8 @@ const TOUR=[
   ['.rk','警示燈開關','壓「｜」開燈，壓「○」關燈。電源要開著，燈才會亮。'],
   ['#ld','換閃法','轉旋鈕，或直接點旁邊的字，上面的燈就會換一種閃法。'],
   ['.tt','方向燈','左轉、右轉，中間是雙黃燈。再按一次就關掉。'],
-  ['#dial','換警報聲','轉到想要的聲音。「待機」不會響，「手動」要按住警笛才響。左上是低頻，右上是音量。'],
+  ['#dial','換警報聲','轉到想要的聲音。「待機」不會響，「手動」要按住警笛才響。左上可以開低頻模式。'],
+  ['.vk','音量','轉一格是 10%，往右變大。點右半邊大一格，點左半邊小一格。'],
   ['.hold','喇叭和警笛','電源開著，按住才會響。喇叭放開就停，警笛放開會慢慢降下來。'],
   ['#tB','出動廣播','另一頁是出動廣播，點這裡就會切過去。接下來帶你看怎麼用。'],
   /* 第四格 b＝廣播頁，e＝廣播頁的救護 */
@@ -558,7 +571,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-18';
+(()=>{const VER='20261231-19';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
