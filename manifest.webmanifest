@@ -1,0 +1,1 @@
+{"name": "八德出勤模擬器", "short_name": "八德出勤", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#000000", "theme_color": "#17181b", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
