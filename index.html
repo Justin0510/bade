@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>八德出勤模擬器</title>
 <meta name="description" content="模擬用，非真實派遣・含閃光">
 <meta property="og:title" content="八德出勤模擬器"><meta property="og:description" content="模擬用，非真實派遣・含閃光"><meta property="og:type" content="website"><meta property="og:url" content="https://justin0510.github.io/bade/"><meta property="og:image" content="https://justin0510.github.io/bade/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="八德出勤">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
-<style>html.sir,html.sir body{background:#23272c}</style>
+<style>html.sir,html.sir body{background:#23272c}
+/* 加到主畫面時，網頁會延伸到時間列底下：分頁列自己留出那一段並固定在最上面，不會滑進去變模糊 */
+nav{position:sticky;top:0;z-index:5;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main.w{padding-bottom:env(safe-area-inset-bottom)}
+#sab{position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-bottom)}
+@media(max-width:799px){html.sir #con{min-height:0}}</style>
 <meta name="claude:search" content="八德出勤模擬器，消防和救護出勤的模擬工具。開場是八德分隊標誌和警示燈，可按開始或操作介紹。警報器分頁有警示燈條、換閃法的旋鈕、警報聲旋鈕、方向燈、喇叭和警笛，可換消防車、救護車、新式燈。出動廣播分頁先播警笛和鈴聲，再用中文念出案類、車輛和地點，可改內容與語速。模擬用，非真實派遣。">
 <style>
 :root{color-scheme:light dark;--m:#b3261e;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1b1b,#f1f1f1);--sub:light-dark(#595959,#b4b4b4);--line:light-dark(#cfcfcf,#4a4a4a);--field:light-dark(#f5f5f5,#222)}
@@ -17,7 +23,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid light-dark(#e09b00,#ffc845);outline-offset:2px}
 .w{max-width:680px;margin:auto;padding:0 20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style></head><body><i id="sab"></i>
 <style>
 nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 1fr}nav button{min-height:52px;border:0;border-bottom:4px solid transparent;background:none;font-weight:600;color:#c4c8cd}nav [aria-pressed=true]{color:#fff;border-color:#ffb000}
 #con{display:none}.sir #con{display:block}.sir header,.sir main.w{display:none}
@@ -420,12 +426,12 @@ for(const k of['tl','tb','tr'])$(k).onclick=()=>turn(k);
 /* 太高就等比縮小到剛好一個畫面；最多縮到七成八，再矮就讓它捲 */
 function fit(){
   if(!PH||/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)&&document.activeElement.id&&document.activeElement.type==='text')return;
-  const H=innerHeight-document.querySelector('nav').offsetHeight,w=document.querySelector('#con>.w'),hd=document.querySelector('header'),mn=document.querySelector('main');
+  const H=innerHeight-document.querySelector('nav').offsetHeight,sb=$('sab').offsetHeight,A=H-sb,w=document.querySelector('#con>.w'),hd=document.querySelector('header'),mn=document.querySelector('main');
   if(document.documentElement.classList.contains('sir')){let k=1,n=0;w.style.setProperty('--ex','0px');w.style.setProperty('--gp','0px'); /* 放寬後燈條會變高，所以反覆量幾次 */
-    for(let i=0;i<6;i++){w.style.width=100/k+'%';n=w.offsetHeight+14;k=Math.max(.7,Math.min(.88,H/n))}
+    for(let i=0;i<6;i++){w.style.width=100/k+'%';n=w.offsetHeight+14;k=Math.max(.7,Math.min(.88,A/n))}
     w.style.width=100/k+'%';n=w.offsetHeight+14;
-    const f=H/k-n;if(f>4){w.style.setProperty('--ex',Math.min(44,f*.3)+'px');w.style.setProperty('--gp',Math.min(30,(f-Math.min(44,f*.3))/5)+'px');n=w.offsetHeight+14} /* 高螢幕多的空間分給間距、喇叭和警笛 */
-    w.style.transform=`scale(${k})`;$('con').style.height=Math.max(Math.floor(n*k),H)+'px'}
+    const f=A/k-n;if(f>4){w.style.setProperty('--ex',Math.min(44,f*.3)+'px');w.style.setProperty('--gp',Math.min(30,(f-Math.min(44,f*.3))/5)+'px');n=w.offsetHeight+14} /* 高螢幕多的空間分給間距、喇叭和警笛 */
+    w.style.transform=`scale(${k})`;$('con').style.height=Math.max(Math.floor(n*k)+sb,H)+'px'}
   else{hd.style.zoom=mn.style.zoom=1;const o=document.querySelector('details').open,n=hd.offsetHeight+mn.offsetHeight,k=o?1:Math.max(.78,Math.min(1,(H-1)/n));hd.style.zoom=mn.style.zoom=k}
 }
 addEventListener('resize',fit);document.querySelector('details').addEventListener('toggle',fit);
