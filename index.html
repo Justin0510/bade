@@ -280,13 +280,13 @@ const lvl=(g,v)=>{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(v,ctx.c
 /* 每段：頻率、秒數、是否滑音 */
 const HT=1.2; /* 高低音每段長度的倍數，1 是錄影原速 */
 /* 長鳴音：照實車出勤錄影量的曲線，每點是 [秒, 頻率]。上去先快後慢、在高點撐住，下來先快後慢 */
-const WP=1, /* 長鳴音音高，1 是錄影原音 */
+const WP=1,WT=1.2, /* 長鳴音音高、每段長度的倍數，1 是錄影原音原速 */
   UP=[[.1,700],[.2,850],[.3,960],[.4,1060],[.5,1140],[.65,1240],[.8,1335],[1,1420],[1.2,1480],[1.5,1540]],
   DN=[[.15,1468],[.25,1350],[.35,1255],[.45,1145],[.55,1065],[.65,1005],[.85,910],[1.05,845],[1.25,785],[1.55,710],[1.75,672],[1.95,640],[2.4,585]];
 /* j：按完警笛或喇叭要接回來時，從哪個頻率接；長鳴音直接接在下降段 */
 const TONE={
   *yelp(){for(;;){yield[1520,.09,1];yield[740,.235,1]}},
-  *wail(j){let dn=!!j,f=j/WP||0;for(;;){let t=0;for(const[a,q]of dn?DN:UP){if(!f||q<f){yield[q*WP,a-t,1];f=0}t=a}f=0;dn=!dn}},
+  *wail(j){let dn=!!j,f=j/WP||0;for(;;){let t=0;for(const[a,q]of dn?DN:UP){if(!f||q<f){yield[q*WP,(a-t)*WT,1];f=0}t=a}f=0;dn=!dn}},
   *hilo(j){if(!j)yield[611,.4*HT,0];for(;;){yield[958,.55*HT,0];yield[710,.4*HT,0]}},
   *euro(j){if(j)yield[580,.6,0];for(;;){yield[435,.6,0];yield[580,.6,0]}}
 };
@@ -572,7 +572,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-21';
+(()=>{const VER='20261231-22';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
