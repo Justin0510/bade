@@ -532,4 +532,15 @@ const hot=window.claude?.hot,F=[...all('input[id],select')];
 hot?.snapshot?.(()=>({mode,M,f:Object.fromEntries(F.map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))}));
 function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEach(e=>{const x=d.f[e.id];if(x!==undefined)e.type==='checkbox'?e.checked=x:e.value=x})}look();draw();show();fit()}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-</script></body></html>
+</script><script>
+/* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
+(()=>{const VER='20261231-4';if(!/^http/.test(location.protocol))return;
+  const chk=async()=>{try{
+    const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+    if(!/^\d{8}-\d+$/.test(v)||v===VER||sessionStorage.getItem('upd')===v)return;
+    const t=await(await fetch(location.pathname,{cache:'reload'})).text();
+    if(!t.includes("VER='"+v+"'")||document.getElementById('pow').getAttribute('aria-pressed')==='true')return; /* 使用中不打斷 */
+    sessionStorage.setItem('upd',v);location.reload()}catch(e){}};
+  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+</script>
+</body></html>
