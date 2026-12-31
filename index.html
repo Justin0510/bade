@@ -13,7 +13,7 @@ main.w{padding-bottom:env(safe-area-inset-bottom)}
 .ver{text-align:center;font-size:12px;line-height:1.5;opacity:.85;font-variant-numeric:tabular-nums}#con .ver .upb,.ver .upb{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#ffb000;color:#1b1b1b;font-size:14px;font-weight:600}main .ver{padding:6px 0 10px}
 #sab{position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-bottom)}
 @media(max-width:799px){html.sir #con{min-height:0}}</style>
-<meta name="claude:search" content="八德出勤模擬器，消防和救護出勤的模擬工具。開場是八德分隊標誌和警示燈，可按開始或操作介紹。警報器分頁有警示燈條、換閃法的旋鈕、警報聲旋鈕、方向燈、喇叭、驅離、警笛，可換消防車、救護車、新式燈。出動廣播分頁先播警笛和鈴聲，再用中文念出案類、車輛和地點，可改內容與語速。模擬用，非真實派遣。">
+<meta name="claude:search" content="八德出勤模擬器，消防和救護出勤的模擬工具。開場是八德分隊標誌和警示燈，可按開始或操作介紹。警報器分頁有警示燈條、換閃法的旋鈕、警報聲旋鈕、方向燈、喇叭、驅離、警笛，可換消防車、救護車、警車、新式燈。出動廣播分頁先播警笛和鈴聲，再用中文念出案類、車輛和地點，可改內容與語速。模擬用，非真實派遣。">
 <style>
 :root{color-scheme:light dark;--m:#b3261e;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1b1b,#f1f1f1);--sub:light-dark(#595959,#b4b4b4);--line:light-dark(#cfcfcf,#4a4a4a);--field:light-dark(#f5f5f5,#222)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -62,8 +62,8 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 .tt{position:relative}.rk{position:absolute;left:0;bottom:calc(100% + 8px)}.vk{position:absolute;right:-4px;bottom:calc(100% + 6px);display:grid;justify-items:center;gap:2px;font-size:12.5px;line-height:1;color:#c4c8cd;white-space:nowrap}.vk b{color:#fff;font-variant-numeric:tabular-nums}#vk{display:block;width:68px;height:68px;overflow:visible;touch-action:none;cursor:grab;border-radius:50%}#vk:active{cursor:grabbing}#vk:focus:not(:focus-visible){outline:0}#vt{stroke:#4a5159;stroke-width:9;stroke-linecap:round}#vt .o{stroke:#ffb000}#vp{transition:transform .09s cubic-bezier(.2,1.9,.6,1)}
 @media(min-width:800px){.rk{position:static;grid-column:1;justify-self:center}.vk{position:static;grid-column:3;justify-self:center;align-self:end}}#lb svg{display:block;width:60px;height:76px;filter:drop-shadow(0 2px 3px #0008)}#lb .r1,#lb[aria-pressed=true] .r0{display:none}#lb[aria-pressed=true] .r1{display:inline}#con.glow #lb .bk{opacity:.5}#lb .bk{opacity:0}
 #con #ng[aria-pressed=true]{background:#e8e8e8;color:#1b1b1b}
-.veh{display:grid;grid-template-columns:auto auto auto;gap:3px;padding:3px;border-radius:11px;background:#121417;margin-left:auto}#con .veh button{min-height:38px;padding:0 9px;border:0;border-radius:8px;background:none;font-size:15px;color:#c4c8cd;white-space:nowrap}#con .veh [aria-pressed=true]{background:#e9edf0;color:#1b1b1b}
-.ln2{fill:#737d84}.l2{fill:#a9b3b9}:is(#bar,#sb) .l .ln2{fill:#ff3218}:is(#bar,#sb) .l .l2{fill:#fffbd8}#bar.wh .wm.l .ln2{fill:#dbe7f6}#bar.wh .wm.l .l2{fill:#fff}#bar.wh .wm.l .rf:last-child{fill:url(#gww)}:is(#bar,#sb) .hx .ln{fill:#5a0d18;opacity:.35}:is(#bar,#sb) .hx.l .ln{fill:#ffee88;opacity:1}:is(#bar,#sb) .hx .ld{fill:#fffee6}
+.veh{display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding:3px;border-radius:11px;background:#121417;margin-left:auto}#con .veh button{min-height:38px;padding:0 8px;border:0;border-radius:8px;background:none;font-size:15px;color:#c4c8cd;white-space:nowrap}#con .veh [aria-pressed=true]{background:#e9edf0;color:#1b1b1b}
+.pl .ln2{fill:#4a1216}.pl .l2{fill:#8c3a3e}.pl.bl .ln2{fill:#101f52}.pl.bl .l2{fill:#3b56a0}#bar .bl.l .ln2{fill:#1f58ff}#bar .bl.l .l2{fill:#eaf3ff}.ln2{fill:#737d84}.l2{fill:#a9b3b9}:is(#bar,#sb) .l .ln2{fill:#ff3218}:is(#bar,#sb) .l .l2{fill:#fffbd8}#bar.wh .wm.l .ln2{fill:#dbe7f6}#bar.wh .wm.l .l2{fill:#fff}#bar.wh .wm.l .rf:last-child{fill:url(#gww)}:is(#bar,#sb) .hx .ln{fill:#5a0d18;opacity:.35}:is(#bar,#sb) .hx.l .ln{fill:#ffee88;opacity:1}:is(#bar,#sb) .hx .ld{fill:#fffee6}
 .tt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}#con .tt .tn{min-height:50px;padding:0 4px}
 @media(min-width:800px){.cols{display:grid;grid-template-columns:2fr 3fr;gap:16px;align-items:start}}
 .pw{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 4px}#now{font-size:26px;font-weight:700;margin:0;line-height:1.2}#now,#hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw>div:first-child{min-width:0;flex:1}.veh,.pw .hw,#pow{flex:none}#hint{margin:2px 0 0;font-size:14px;color:#c4c8cd}
@@ -86,7 +86,7 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 <div class="cols">
 <div class="box"><h2>燈光</h2><div class="lg"><div id="ld"><svg id="lk" class="kn" viewBox="-100 -100 200 200"></svg></div></div>
 <div class="tt"><div class="rk"><button id="lb" aria-pressed="true"><span>警示燈</span><svg viewBox="0 0 60 76" aria-hidden="true"><defs><linearGradient id="rkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f33"/><stop offset=".12" stop-color="#15171a"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient><linearGradient id="rku" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#24282c"/></linearGradient><linearGradient id="rkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16181b"/><stop offset="1" stop-color="#0e1012"/></linearGradient></defs><rect x="1" y="1" width="58" height="74" rx="4" fill="url(#rkf)" stroke="#3a4046"/><path class="bk" d="M3 2.2H57" stroke="#9cff2a" stroke-width="1.6"/><rect x="7" y="5" width="46" height="66" rx="2.5" fill="#000"/><path d="M53 7V69M9 71H51" stroke="#33383d" stroke-width="1"/><g class="r0"><path d="M12 8H48Q50 8 50 10L49 35H11L10 10Q10 8 12 8Z" fill="url(#rku)"/><path d="M11 35H49V67H11Z" fill="url(#rkd)"/><path d="M11 35H49" stroke="#5d656d" stroke-width="1"/><path d="M12 8.6H48" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 63H49V67H11Z" fill="#000" opacity=".7"/><path d="M30 15V28" stroke="#8d959c" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="50" r="6.2" fill="none" stroke="#fff" stroke-width="2.6"/></g><g class="r1"><path d="M11 9H49V41H11Z" fill="url(#rkd)"/><path d="M11 41H49L50 66Q50 68 48 68H12Q10 68 10 66Z" fill="url(#rku)"/><path d="M11 41H49" stroke="#5d656d" stroke-width="1"/><path d="M11 67.4H49" stroke="#8b949c" stroke-width="1.2" stroke-linecap="round"/><path d="M11 9H49V14H11Z" fill="#000" opacity=".7"/><path d="M30 19V33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="54" r="6.2" fill="none" stroke="#8d959c" stroke-width="2.4"/></g></svg></button></div><div class="vk"><span>音量 <b id="vol-o"></b></span><input id="vol" type="range" min="0" max="100" step="10" value="0" hidden><svg id="vk" viewBox="-104 -104 208 208" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100"><defs><radialGradient id="vkd" cx=".38" cy=".26" r=".85"><stop offset="0" stop-color="#4b5057"/><stop offset=".45" stop-color="#1d2024"/><stop offset="1" stop-color="#08090a"/></radialGradient></defs><circle r="104" fill="none" pointer-events="all"/><g id="vt"><path d="M0 -92V-100" transform="rotate(-135)"/><path d="M0 -92V-100" transform="rotate(-108)"/><path d="M0 -92V-100" transform="rotate(-81)"/><path d="M0 -92V-100" transform="rotate(-54)"/><path d="M0 -92V-100" transform="rotate(-27)"/><path d="M0 -92V-100" transform="rotate(0)"/><path d="M0 -92V-100" transform="rotate(27)"/><path d="M0 -92V-100" transform="rotate(54)"/><path d="M0 -92V-100" transform="rotate(81)"/><path d="M0 -92V-100" transform="rotate(108)"/><path d="M0 -92V-100" transform="rotate(135)"/></g><ellipse cx="3" cy="10" rx="78" ry="77" fill="#000" opacity=".5"/><circle r="78" fill="#060708"/><circle r="74" fill="url(#vkd)"/><path d="M-50 -42A65 65 0 0 1 8 -64" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><g id="vp"><path d="M0 -68V-28" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g></svg></div><button id="tl" class="tn" aria-pressed="false" aria-label="左方向燈">◄ 左轉</button><button id="tb" class="tn" aria-pressed="false" aria-label="雙黃燈"><svg viewBox="0 0 48 42" width="40" height="35" aria-hidden="true"><path d="M24 4L45 39H3Z M24 17L34 33H14Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button><button id="tr" class="tn" aria-pressed="false" aria-label="右方向燈">右轉 ►</button></div></div>
-<div class="box"><div class="pw" style="margin-top:0"><div aria-live="polite"><h2 id="now" style="font-size:24px;margin:0">電源關閉</h2><p id="hint">按電源開機</p></div><div class="veh"><button id="vF" aria-pressed="true">消防車</button><button id="vA" aria-pressed="false">救護車</button><button id="vN" aria-pressed="false">新式</button></div><button id="pow" aria-pressed="false">電源</button></div>
+<div class="box"><div class="pw" style="margin-top:0"><div aria-live="polite"><h2 id="now" style="font-size:24px;margin:0">電源關閉</h2><p id="hint">按電源開機</p></div><div class="veh"><button id="vF" aria-pressed="true" aria-label="消防車">消防</button><button id="vA" aria-pressed="false" aria-label="救護車">救護</button><button id="vP" aria-pressed="false" aria-label="警車">警車</button><button id="vN" aria-pressed="false">新式</button></div><button id="pow" aria-pressed="false">電源</button></div>
 <div id="dial"><svg id="knob" class="kn" viewBox="-100 -100 200 200"></svg></div>
 <div id="more"><button id="lm" aria-pressed="false">低頻模式<small>可搭配任何警笛音</small></button></div>
 <div id="rbw"><button id="rb">遙控器</button></div><div class="hold"><button id="horn">喇叭<small>HORN，按住</small></button><button id="drv">驅離<small>按一下</small></button><button id="sir">警笛<small>SIREN，按住</small></button></div>
@@ -394,7 +394,7 @@ const tog=(b,v)=>b.setAttribute('aria-pressed',v),is=b=>b.getAttribute('aria-pre
 /* 流動：從一頭進、另一頭出，全暗一下才重來，不會頭尾同時亮 */
 const flow=(n,left)=>Array.from({length:n+2},(_,k)=>[k-1,k].filter(i=>i>=0&&i<n&&k<=n).map(i=>left?n-1-i:i));
 /* 每台車旋鈕由左到右放哪些閃法（數字是 LM 的編號） */
-const ORD={amb:[0,1,2,3,4],fire:[0,1,2,3,5,4],neo:[0,1,2,3,6,5,4]},LAS={5:[-96,-48,0,48,96],6:[-108,-65,-22,22,65,108],7:[-114,-76,-38,0,38,76,114]};
+const ORD={amb:[0,1,2,3,4],fire:[0,1,2,3,5,4],neo:[0,1,2,3,6,5,4],pol:[0,1,2,3,5,4]},LAS={5:[-96,-48,0,48,96],6:[-108,-65,-22,22,65,108],7:[-114,-76,-38,0,38,76,114]};
 const SYNC=[220,140,220,680]; /* 雙邊齊閃：兩閃後休息，一秒不超過三閃 */
 const LM=[['◄◄','向左流',140,flow(6,true)],['◄►','左右交替',170,[[0,1,2],[],[0,1,2],[],[3,4,5],[],[3,4,5],[]]],['◄►','中間往外流',200,[[2,3],[1,4],[0,5],[]]],['►◄','內外交替',[170,40],[[0,1,4,5],[],[0,1,4,5],[],[2,3],[],[2,3],[]]],['►►','向右流',140,flow(6)],['◄►','雙邊齊閃',SYNC,[[0,1,2,3,4,5],[],[0,1,2,3,4,5],[]]],['◆◆','綜合',0,[]]],LA=[-96,-48,0,48,96];
 let lm=3,lt=0,ls=0;
@@ -417,7 +417,11 @@ const AMB=()=>{const big=innerWidth<445; /* 大螢幕亮的面積會超過閃光
 /* 新式：扁平透明燈罩，12 組 LED，沒亮時是灰的 */
 const NEW=()=>Array.from({length:12},(_,k)=>{const x=k<6?28+k*52:426+(k-6)*52,w=50;
   return`<g class="lp n${[2,5,6,9].includes(k)?' wm':''}"><rect class="ln2" x="${x}" y="32" width="${w}" height="30" rx="3"/>${[0,1,2].map(i=>`<rect class="l2" x="${x+3.5+i*15}" y="37" width="13" height="20" rx="5"/>`).join('')}<ellipse class="rf" cx="${x+w/2}" cy="47" rx="34" ry="21" fill="url(#hoa)"/><ellipse class="rf" cx="${x+w/2}" cy="47" rx="125" ry="120" fill="url(#glw)" fill-opacity=".38" style="mix-blend-mode:screen"/><ellipse class="rf" cx="${x+w/2}" cy="47" rx="66" ry="72" fill="url(#gl)" style="mix-blend-mode:screen"/></g>`}).join('')+'<path d="M34 34H336M424 34H726" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M350 12Q354 4 364 4H396Q406 4 410 12L420 26V70H340V26Z" fill="#26292d"/><path d="M350 12Q354 4 364 4H396Q406 4 410 12L413 17H347Z" fill="#4b5056"/><rect x="354" y="34" width="52" height="22" rx="4" fill="#15171a"/>';
+/* 警車：左紅右藍，每邊六組 LED，沒亮時燈罩是暗紅、暗藍 */
+const POL=()=>Array.from({length:12},(_,k)=>{const b=k>5,x=b?424+(k-6)*52:28+k*52,w=49,c=x+w/2;
+  return`<g class="lp n pl${b?' bl':''}"><rect class="ln2" x="${x}" y="30" width="${w}" height="34" rx="4"/>${[0,1,2,3].map(i=>[33.5,48.5].map(y=>`<rect class="l2" x="${(x+3+i*11.1).toFixed(1)}" y="${y}" width="9.6" height="12" rx="3"/>`).join('')).join('')}<ellipse class="rf" cx="${c}" cy="47" rx="34" ry="21" fill="url(#${b?'hob':'hoa'})"/><ellipse class="rf" cx="${c}" cy="47" rx="125" ry="120" fill="url(#${b?'gbw':'glw'})" fill-opacity=".38" style="mix-blend-mode:screen"/><ellipse class="rf" cx="${c}" cy="47" rx="66" ry="72" fill="url(#${b?'gb':'gl'})" style="mix-blend-mode:screen"/></g>`}).join('')+'<path d="M36 25H336M424 25H724" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/><rect x="344" y="18" width="72" height="58" rx="5" fill="#1b1e22" stroke="#3c4248" stroke-width="1.5"/><path d="M354 32H406M354 40H406M354 48H406M354 56H406M354 64H406" stroke="#050607" stroke-width="3.5" stroke-linecap="round"/>';
 const SHELL={
+  pol:`<path d="M96 76H664L650 90H110Z" fill="#2b2f34"/><path d="M40 16H720L756 38V62L734 78H26L4 62V38Z" fill="#0b0c0e" stroke="#4a5057" stroke-width="2"/><path d="M42 20H718L748 40H12Z" fill="#fff" opacity=".07"/>`,
   neo:`<path d="M50 72H710L690 82H70Z" fill="#050607"/><path d="M34 22H726Q754 24 754 48Q752 72 726 74H34Q8 72 6 48Q6 24 34 22Z" fill="#0c0d0f"/><path d="M36 26H724Q746 28 746 46Q745 64 724 66H36Q15 64 14 46Q14 28 36 26Z" fill="#8f999f"/><path d="M36 28H724V33H36Z" fill="#dfe6ea" opacity=".6"/>`,
   fire:`<path d="M34 76H726L712 88H48Z" fill="#8b9198"/><path d="M52 12H708L748 24V72L732 78H28L12 72V24Z" fill="#c9ced3"/><path d="M52 12H708L748 24H12Z" fill="#eef1f3"/><rect x="338" y="25" width="84" height="46" fill="#1a1f1e"/><rect x="366" y="35" width="28" height="26" rx="4" fill="#2c3533"/>`,
   amb:`<path d="M4 48C4 4 176 -16 380 -16C584 -16 756 4 756 48C756 90 602 106 380 106C158 106 4 90 4 48Z" fill="#1a1b1d"/><path d="M4 48C4 4 176 -16 380 -16C584 -16 756 4 756 48" fill="none" stroke="#5b6066" stroke-width="2.5"/><clipPath id="ov"><path d="M15 48C15 12 184 -7 380 -7C576 -7 745 12 745 48C745 82 596 96 380 96C164 96 15 82 15 48Z"/></clipPath><g clip-path="url(#ov)"><rect x="0" y="-10" width="760" height="110" fill="url(#ovg)"/><path d="M0 60Q380 74 760 60V110H0Z" fill="#0f0608" opacity=".82"/><path d="M40 60Q200 70 330 66M430 67Q600 70 720 59" stroke="#c98078" stroke-opacity=".5" stroke-width="2.5" fill="none"/></g>`};
@@ -425,7 +429,7 @@ let veh='fire',LP=[];
 /* 光暈用高斯衰減，慢慢散到看不見，才不會像貼上去的一顆球；c：由內到外的顏色，k：散開的程度 */
 const glow=(id,c,p,k)=>`<radialGradient id="${id}">${Array.from({length:13},(_,i)=>{const r=i/12,a=p*(Math.exp(-k*r*r)-Math.exp(-k))/(1-Math.exp(-k));return`<stop offset="${r.toFixed(3)}" stop-color="${c[Math.min(c.length-1,Math.floor(r*c.length))]}" stop-opacity="${a.toFixed(3)}"/>`}).join('')}</radialGradient>`;
 function drawBar(){
-  $('bar').innerHTML=`<svg viewBox="${innerWidth<445?`0 ${veh==='amb'?-46:-42} 760 184`:`0 -18 760 ${PH?128:142}`}"><defs><linearGradient id="ovg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a794"/><stop offset=".2" stop-color="#b8605a"/><stop offset=".45" stop-color="#86222f"/><stop offset=".7" stop-color="#4a0f19"/><stop offset="1" stop-color="#1c080c"/></linearGradient><radialGradient id="am"><stop offset="0" stop-color="#ffe23a"/><stop offset=".6" stop-color="#ffa51e"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>${glow('gww',['#ffffff','#e4eeff','#cfe0ff'],1,3.4)}${glow('gl',['#ff7a50','#ff3a1c','#ff2410','#ff1a0a'],1,2.5)}${glow('glw',['#ff2a12','#ff1808'],.7,3.4)}${glow('gla',['#ffb868','#ff5428','#ff2612','#ff1a0a'],1,2.6)}${glow('hoa',['#ffffff','#ffffff','#fffbe0','#ffe890'],1,1.1)}<radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff6d8" stop-opacity=".7"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient></defs>${veh==='amb'&&innerWidth<445?AMBSHELL:SHELL[veh]}${veh==='neo'?NEW():veh==='amb'?AMB():[[18,72,22,72],[80,204,80,204],[212,330,212,330],[430,548,430,548],[556,680,556,680],[688,742,688,738]].map(x=>lamp(...x)).join('')}</svg>`;LP=[...all('#bar .lp')];
+  $('bar').innerHTML=`<svg viewBox="${innerWidth<445?`0 ${veh==='amb'?-46:-42} 760 184`:`0 -18 760 ${PH?128:142}`}"><defs><linearGradient id="ovg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a794"/><stop offset=".2" stop-color="#b8605a"/><stop offset=".45" stop-color="#86222f"/><stop offset=".7" stop-color="#4a0f19"/><stop offset="1" stop-color="#1c080c"/></linearGradient><radialGradient id="am"><stop offset="0" stop-color="#ffe23a"/><stop offset=".6" stop-color="#ffa51e"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>${glow('gww',['#ffffff','#e4eeff','#cfe0ff'],1,3.4)}${glow('gl',['#ff7a50','#ff3a1c','#ff2410','#ff1a0a'],1,2.5)}${glow('glw',['#ff2a12','#ff1808'],.7,3.4)}${glow('gb',['#5a9aff','#2a66ff','#1c4cff','#143cff'],1,2.5)}${glow('gbw',['#2a5cff','#1a40ff'],.7,3.4)}${glow('hob',['#ffffff','#ffffff','#eaf4ff','#9cc4ff'],1,1.1)}${glow('gla',['#ffb868','#ff5428','#ff2612','#ff1a0a'],1,2.6)}${glow('hoa',['#ffffff','#ffffff','#fffbe0','#ffe890'],1,1.1)}<radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff6d8" stop-opacity=".7"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient></defs>${veh==='amb'&&innerWidth<445?AMBSHELL:SHELL[veh]}${veh==='pol'?POL():veh==='neo'?NEW():veh==='amb'?AMB():[[18,72,22,72],[80,204,80,204],[212,330,212,330],[430,548,430,548],[556,680,556,680],[688,742,688,738]].map(x=>lamp(...x)).join('')}</svg>`;LP=[...all('#bar .lp')];
 }
 drawBar();
 /* 開場上面的警示燈：等「含閃光」的字出現後才開始，內外交替連閃四下，跟警報器同速；按「開始」就停。
@@ -445,7 +449,8 @@ const BURST=Array.from({length:18},(_,k)=>k%9<8&&k%9%2===0?(k<9?0:1):-1);let br=
 const BF={amb:{1:[[0,1],[2,3]],3:[[0,3],[1,2]]},
   fire:{1:[[0,1,2],[3,4,5]],3:[[0,1,4,5],[2,3]],5:[[0,1,2,3,4,5],[]]},
   neo:{1:[[0,1,2,3,4,5],[6,7,8,9,10,11]],3:[[0,1,2,3,4,7,8,9,10,11],[5,6]],5:[[0,1,2,3,4,5,6,7,8,9,10,11],[]]}};
-/* 消防車和新式的燈面積大，只有手機寬度才在閃光門檻內；大螢幕維持原本每邊兩閃 */
+BF.pol=BF.neo; /* 警車一樣是十二組燈 */
+/* 消防車、警車和新式的燈面積大，只有手機寬度才在閃光門檻內；大螢幕維持原本每邊兩閃 */
 /* 雙黃燈開著時，警示燈跳到「中間往外流」，關掉回到原本的閃法；中途自己轉旋鈕就以旋鈕為準 */
 let pre=null;
 function hazard(on){
@@ -476,9 +481,9 @@ function light(){
   if(!barOn())return paint([]);$('bar').classList.toggle('wh',M===6||M===5||M===3); /* 白光只有新式的燈有 */
   $('bar').classList.toggle('bs',!!burst());
   if(burst()){
-    let t0=0,o=null;const go=t=>{t0=t0||t;const f=BURST[Math.floor((t-t0)*(veh==='neo'?.015:.03)+.25)%18];if(f!==o){o=f;paint(f<0?[]:BF[veh][lm][f])}br=requestAnimationFrame(go)};return br=requestAnimationFrame(go)}
+    let t0=0,o=null;const go=t=>{t0=t0||t;const f=BURST[Math.floor((t-t0)*(LP.length>11?.015:.03)+.25)%18];if(f!==o){o=f;paint(f<0?[]:BF[veh][lm][f])}br=requestAnimationFrame(go)};return br=requestAnimationFrame(go)}
   if(M===6){const q=COMBO;paint(q[0][1]);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const go=()=>{lt=setTimeout(()=>{paint(q[++ls%q.length][1]);go()},q[ls%q.length][0])};return go()}
-  const[ms,fr]=veh==='neo'?LM12[M]:veh==='amb'?LM4[M]:[m[2],m[3]];paint(fr[0]);
+  const[ms,fr]=LP.length>11?LM12[M]:veh==='amb'?LM4[M]:[m[2],m[3]];paint(fr[0]);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const go=()=>{lt=setTimeout(()=>{paint(fr[++ls%fr.length]);go()},ms.length?ms[ls%ms.length]:ms)};go()}
 }
 all('#ld button').forEach((b,i)=>b.onclick=()=>{lm=i;pre=null;light()});
@@ -489,8 +494,8 @@ function lightDial(){
   all('#ld button').forEach((b,k)=>{const i=o.indexOf(k);b.hidden=i<0;const z=b.nextElementSibling;if(i>=0){const a=LA[i]*Math.PI/180;b.style.left=50+Math.sin(a)*(PH?33:39)+'%';b.style.top=(PH?117:150)-Math.cos(a)*(PH?97:116)+'px'}if(z&&z.classList.contains('hz')){z.hidden=b.hidden;z.style.left=b.style.left;z.style.top=b.style.top}});
   all('#lk-b .dt').forEach((d,i)=>{d.style.display=i<n?'':'none';if(i<n){const a=LA[i]*Math.PI/180;d.setAttribute('cx',Math.sin(a)*110);d.setAttribute('cy',-Math.cos(a)*110)}});
 }
-function vehicle(v){if(v===veh)return;const hz=pre!==null;hazard(false);veh=v;lightDial();tog($('vF'),v==='fire');tog($('vA'),v==='amb');tog($('vN'),v==='neo');drawBar();light();if(hz)hazard(true)}
-$('vF').onclick=()=>vehicle('fire');$('vA').onclick=()=>vehicle('amb');$('vN').onclick=()=>vehicle('neo');
+function vehicle(v){if(v===veh)return;const hz=pre!==null;hazard(false);veh=v;lightDial();tog($('vF'),v==='fire');tog($('vA'),v==='amb');tog($('vN'),v==='neo');tog($('vP'),v==='pol');drawBar();light();if(hz)hazard(true)}
+$('vF').onclick=()=>vehicle('fire');$('vA').onclick=()=>vehicle('amb');$('vN').onclick=()=>vehicle('neo');$('vP').onclick=()=>vehicle('pol');
 $('lb').onclick=()=>{tog($('lb'),!is($('lb')));light();if(!pw)$('hint').textContent=is($('lb'))?'開電源就會亮':'警示燈關著'};lightDial();light();
 /* 方向燈滴答聲：箭頭亮時「滴」，暗時「答」 */
 let tk=0,ck=null,ct=0;
@@ -575,7 +580,7 @@ const pickSound=i=>all('#dial button')[i].onclick(),pickLight=i=>all('#ld button
 spin('knob',A,()=>pos,pickSound);spin('lk',LA,()=>ORD[veh].indexOf(lm),pickLight);
 all('#dial button,#ld button').forEach(b=>b.addEventListener('click',detent));
 for(const k of['pow','lb','lm','tl','tb','tr'])$(k).addEventListener('click',()=>buzz(18));
-if(!navigator.vibrate)[...all('#dial button,#ld button'),...all('#rm button:not([data-r=chirp]):not([data-r=push])'),...['rb','pow','lb','lm','tl','tb','tr','vF','vA','vN'].map($)].forEach(native);
+if(!navigator.vibrate)[...all('#dial button,#ld button'),...all('#rm button:not([data-r=chirp]):not([data-r=push])'),...['rb','pow','lb','lm','tl','tb','tr','vF','vA','vN','vP'].map($)].forEach(native);
 for(const k of['horn','sir'])$(k).addEventListener('pointerdown',()=>buzz(30));
 addEventListener('hashchange',()=>tab(location.hash!=='#broadcast'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pw)off()});
@@ -587,7 +592,7 @@ const leave=()=>{const s=$('splash');s.classList.add('go');setTimeout(()=>s.remo
 $('go').onclick=leave;
 /* 操作介紹：把畫面壓暗，一次圈一個地方；結束後什麼都不會被改到 */
 const TOUR=[
-  ['.pw','電源和車種','右邊按「電源」開機，再按一次關掉。中間可以換消防車、救護車、新式。'],
+  ['.pw','電源和車種','右邊按「電源」開機，再按一次關掉。中間可以換消防車、救護車、警車、新式。'],
   ['.rk','警示燈開關','壓「｜」開燈，壓「○」關燈。電源要開著，燈才會亮。'],
   ['#ld','換閃法','轉旋鈕，或直接點旁邊的字，上面的燈就會換一種閃法。'],
   ['.tt','方向燈','左轉、右轉，中間是雙黃燈。再按一次就關掉。'],
@@ -632,7 +637,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-30';
+(()=>{const VER='20261231-31';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
