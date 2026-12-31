@@ -89,10 +89,10 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 <div class="box"><div class="pw" style="margin-top:0"><div aria-live="polite"><h2 id="now" style="font-size:24px;margin:0">電源關閉</h2><p id="hint">按電源開機</p></div><div class="veh"><button id="vF" aria-pressed="true">消防車</button><button id="vA" aria-pressed="false">救護車</button><button id="vN" aria-pressed="false">新式</button></div><button id="pow" aria-pressed="false">電源</button></div>
 <div id="dial"><svg id="knob" class="kn" viewBox="-100 -100 200 200"></svg></div>
 <div id="more"><button id="lm" aria-pressed="false">低頻模式<small>可搭配任何警笛音</small></button></div>
-<div id="rbw"><button id="rb">遙控器</button></div><div class="hold"><button id="horn">喇叭<small>HORN，按住</small></button><button id="drv">驅離<small>按住</small></button><button id="sir">警笛<small>SIREN，按住</small></button></div>
+<div id="rbw"><button id="rb">遙控器</button></div><div class="hold"><button id="horn">喇叭<small>HORN，按住</small></button><button id="drv">驅離<small>按一下</small></button><button id="sir">警笛<small>SIREN，按住</small></button></div>
 </div></div>
 <p class="note">模擬用，勿在道路上播放。燈光會快閃，有癲癇或怕閃光者勿看。</p>
-<div id="rm" role="dialog" aria-label="遙控器" hidden><div class="rb"><div class="rt"><i></i><span id="rs"></span><button id="rx">收起</button></div><div class="rk2"><button data-r="duty" aria-pressed="false">勤務<small>燈＋警報</small></button><button data-r="light" aria-pressed="false">警示<small>只有燈</small></button><button data-r="chirp">汽笛<small>短鳴，按住</small></button><button data-r="push">驅離<small>長鳴，按住</small></button><button data-r="siren" aria-pressed="false">警笛<small>只有警報</small></button><button data-r="pa">廣播<small>出動廣播</small></button><button data-r="vd">音量 −</button><button data-r="vu">音量 ＋</button></div></div></div>
+<div id="rm" role="dialog" aria-label="遙控器" hidden><div class="rb"><div class="rt"><i></i><span id="rs"></span><button id="rx">收起</button></div><div class="rk2"><button data-r="duty" aria-pressed="false">勤務<small>燈＋警報</small></button><button data-r="light" aria-pressed="false">警示<small>只有燈</small></button><button data-r="chirp">汽笛<small>短鳴，按住</small></button><button data-r="push">驅離<small>長鳴，按一下</small></button><button data-r="siren" aria-pressed="false">警笛<small>只有警報</small></button><button data-r="pa">廣播<small>出動廣播</small></button><button data-r="vd">音量 −</button><button data-r="vu">音量 ＋</button></div></div></div>
 </div></section>
 
 <style>
@@ -245,7 +245,7 @@ $('play').onclick=async()=>{
 
 
 /* 警報器：頻率與節奏依錄影量測 */
-const POS=[['idle','待機','STANDBY','可按喇叭、警笛'],['man','手動','MANUAL','按住警笛才會響'],['yelp','急促音','YELP','快速起伏'],['wail','長鳴音','WAIL','慢慢起伏'],['hilo','高低音','SPEED WAIL','高低交替'],
+const POS=[['idle','待機','STANDBY','可按汽笛、警笛'],['man','手動','MANUAL','按住警笛才會響'],['yelp','急促音','YELP','快速起伏'],['wail','長鳴音','WAIL','慢慢起伏'],['hilo','高低音','SPEED WAIL','高低交替'],
   ['euro','歐式高低音','EURO','音低、換得慢']];
 const TOP=1413,A=[-108,-65,-22,22,65,108];
 let pw=false,pos=0,osc,og,hg,lo,lg,mg,gen,nt,loop,held='',back;
@@ -264,7 +264,7 @@ $('dial').insertAdjacentHTML('beforeend',POS.map((p,i)=>`<button data-i="${i}" s
 function show(){
   $('pow').setAttribute('aria-pressed',pw);$('knob').style.transform=`rotate(${A[pos]}deg)`;lit('knob',pw?pos:-1);$('con').classList.toggle('glow',pw);
   all('#dial button').forEach((b,i)=>b.setAttribute('aria-pressed',pw&&i===pos));
-  $('now').textContent=pw?POS[pos][1]:'電源關閉';$('hint').textContent=!pw?'按電源開機':+$('vol').value?POS[pos][3]:'先把音量轉大';volShow();rshow();
+  $('now').textContent=pw?POS[pos][1]:'電源關閉';$('hint').textContent=!pw?'按電源開機':+$('vol').value?POS[pos][3]:'先把音量轉大';volShow();rshow();hornShow();
 }
 const HORN=[[0.0,0.128,0.049,0.085,-0.998,0.265,-2.246,0.115,0.671,-0.907,-0.252,-0.35,0.266,-0.114,0.09,-0.086,0.148,-0.287,0.175,0.269,0.208,0.124,0.029,-0.117,-0.124,0.063,0.024,-0.119,-0.031,0.102,-0.056,-0.071,-0.057,-0.019,-0.023,0.025,0.035,-0.031,-0.022,0.03,-0.004,0.013,-0.016,0.015,0.011],[0.0,0.152,-0.063,0.157,0.739,-1.658,-0.744,-0.015,0.153,-0.188,-0.363,0.123,0.218,0.427,-0.281,-0.273,-0.23,-0.005,0.196,-0.13,0.035,0.196,-0.178,-0.156,0.082,-0.147,0.118,0.047,0.091,0.007,-0.052,-0.017,-0.021,0.055,0.043,-0.039,0.017,0.021,0.023,0.005,-0.026,-0.017,0.01,0.007,-0.009]];
 let ho;function hornWave(){if(!ho)return;const[c,q]=HORN;ho.setPeriodicWave(ctx.createPeriodicWave(Float32Array.from(c),q?Float32Array.from(q):new Float32Array(c.length)))}
@@ -312,15 +312,17 @@ function resume(j=0,h0=null){
 }
 const glide=(a,b,d,t=ctx.currentTime)=>{for(const[P,m]of[[osc.frequency,1],[lo.frequency,.25]]){P.cancelScheduledValues(0);P.setValueAtTime(a*m,t);P.exponentialRampToValueAtTime(b*m,t+d)}plan=[[t,a,t+d,b,1]]};
 function down(k){
-  if(!pw){$('hint').textContent='請先開電源';return}
+  if(k==='horn'){if(pw)return beep('chirp',$('horn'));stop();build();ctx.resume()}
+  else if(!pw){$('hint').textContent='請先開電源';return}
+  if(bp?.auto)bend(); /* 驅離還在響時按喇叭或警笛：直接換過去 */
   if(held)return;const quiet=!TONE[POS[pos][0]],f=cur(),coast=back&&held==='';
-  hold=null;if(k==='horn'&&!quiet){hold=pause();if(back)gen=TONE[POS[pos][0]](pos===3?890:0)} /* 警笛還在往下滑時，滑完再接回原本的聲音 */
+  hold=null;if(pw&&k==='horn'&&!quiet){hold=pause();if(back)gen=TONE[POS[pos][0]](pos===3?890:0)} /* 警笛還在往下滑時，滑完再接回原本的聲音 */
   hush();held=k;$(k).classList.add('dn');
   if(k==='horn')lvl(hg,1.1);else{glide(quiet&&!coast?450:Math.max(450,f),TOP,quiet?.8:.05);lvl(og,.5)}
   back=0;
 }
 function up(){
-  if(!held)return;const k=held;held='';$(k).classList.remove('dn');if(!pw)return;
+  if(!held)return;const k=held;held='';$(k).classList.remove('dn');if(!pw)return hush();
   const id=POS[pos][0];
   if(k==='horn')return resume(0,hold);
   const q=!TONE[id];glide(Math.max(450,cur()),q?450:890,q?4:2);
@@ -328,8 +330,8 @@ function up(){
 }
 for(const k of['horn','sir']){
   const b=$(k);b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}down(k)};
-  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{if(held===k)up()};b.oncontextmenu=e=>e.preventDefault();
-  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down(k)}};b.onkeyup=b.onblur=()=>{if(held===k)up()};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{if(held===k)up();else if(k==='horn')hornEnd()};b.oncontextmenu=e=>e.preventDefault();
+  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down(k)}};b.onkeyup=b.onblur=()=>{if(held===k)up();else if(k==='horn')hornEnd()};
 }
 /* 警示燈開關像實體翹板：斷電時還是能撥、會停在原位，但有電源燈才會亮 */
 const barOn=()=>pw&&is($('lb'));
@@ -339,7 +341,7 @@ $('pow').onclick=()=>{if(pw)return off();stop();build();vol();pw=true;resume();l
 all('#dial button').forEach((b,i)=>b.onclick=()=>{pos=i;if(pw){up();ctx.resume();resume()}show();if(!pw)$('hint').textContent='已轉到'+POS[i][1]});
 $('lm').onclick=()=>{tog($('lm'),!low());if(pw&&!held&&!back&&TONE[POS[pos][0]])mix()};
 $('vol').addEventListener('input',()=>{show();vol()}); /* 音量從 0 轉開時，提示字也要跟著換 */
-/* ── 遙控器：勤務＝燈＋警報，警示＝只有燈，警笛＝只有警報，再按一次關掉；汽笛、驅離按住才響 ── */
+/* ── 遙控器：勤務＝燈＋警報，警示＝只有燈，警笛＝只有警報，再按一次關掉；汽笛按住才響，驅離按一下響一聲 ── */
 const rmode=()=>{if(!pw)return'';const t=!!TONE[POS[pos][0]],l=is($('lb'));return t?(l?'duty':'siren'):l?'light':''};
 const RN={duty:'勤務',light:'警示',siren:'警笛'};
 function rshow(){const m=rmode();all('#rm [aria-pressed]').forEach(b=>tog(b,b.dataset.r===m));document.querySelector('#rm i').classList.toggle('o',!!m);
@@ -349,20 +351,22 @@ function rset(m){
   if(!pw){stop();build();vol();pw=true}
   bend(false);up();tog($('lb'),m!=='siren');pos=m==='light'?0:TONE[POS[pos][0]]?pos:3;resume();light();show();
 }
-/* 汽笛、驅離：按住才響、放開就停；警報響著時先暫停，放開從同一點接下去；固定音量，不跟音量旋鈕 */
+/* 汽笛：按住才響、放開就停；驅離：按一下響完整一聲；警報響著時先暫停，放開從同一點接下去；固定音量，不跟音量旋鈕 */
+const hornEnd=()=>{if(bp&&!bp.auto&&bp.b===$('horn'))bend()};
 let bp=null;const BK=['chirp','push'];
 function beep(k,b){
+  if(k==='chirp'&&bp?.auto)bend();
   if(held)return;stop();build();ctx.resume();
   const h0=pw&&TONE[POS[pos][0]]?pause():null;if(h0&&back)gen=TONE[POS[pos][0]](pos===3?890:0);
   hush();back=0;held='rm';const t=ctx.currentTime+.01,g=ctx.createGain(),os=[];g.connect(ctx.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);
   const tone=(f,v,w)=>{const o=ctx.createOscillator(),a=ctx.createGain();if(w)o.setPeriodicWave(w);o.frequency.setValueAtTime(f,t);a.gain.value=v;o.connect(a);a.connect(g);o.start(t);os.push(o);return o.frequency};
   if(k==='chirp')for(const[f,v]of[[669,.55],[726,.28],[781,1],[949,.22],[1004,.95],[1116,.88],[1228,.38],[1339,.16]])tone(f,v*.12);
-  else{const f=tone(740,.42,ctx.createPeriodicWave(new Float32Array(4),Float32Array.from([0,1,.05,.1])));f.linearRampToValueAtTime(1013,t+.15);f.setValueAtTime(1013,t+.24);f.exponentialRampToValueAtTime(773,t+1.45)} /* 滑到低音後就停在低音，直到放開 */
-  bp={g,os,h0,t};b.classList.add('dn');
+  else{const f=tone(740,.42,ctx.createPeriodicWave(new Float32Array(4),Float32Array.from([0,1,.05,.1])));f.linearRampToValueAtTime(1013,t+.15);f.setValueAtTime(1013,t+.24);f.exponentialRampToValueAtTime(773,t+1.45)} /* 一聲 1.6 秒，響完自己停 */
+  bp={g,os,h0,t,b,auto:k==='push'?setTimeout(()=>bend(),1620):0};b.classList.add('dn');
 }
 function bend(go=true){
-  if(!bp)return;const{g,os,h0,t}=bp,e=Math.max(ctx.currentTime,t+.1);bp=null;held='';all('#rm .dn,#drv.dn').forEach(b=>b.classList.remove('dn'));
+  if(!bp)return;clearTimeout(bp.auto);const{g,os,h0,t}=bp,e=Math.max(ctx.currentTime,t+.1);bp=null;held='';all('#rm .dn,#drv.dn,#horn.dn').forEach(b=>b.classList.remove('dn'));
   g.gain.cancelScheduledValues(e);g.gain.setValueAtTime(1,e);g.gain.linearRampToValueAtTime(0,e+.04);os.forEach(o=>o.stop(e+.05));
   if(go&&pw&&h0)resume(0,h0);
 }
@@ -370,9 +374,9 @@ function bend(go=true){
 for(const[k,b]of[...BK.map(k=>[k,document.querySelector(`[data-r=${k}]`)]),['push',$('drv')]]){
   const go=()=>{if(b.id&&!pw){$('hint').textContent='請先開電源';return}beep(k,b)};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}buzz(28);go()});
-  for(const n of['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>bend());
+  for(const n of['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>{if(k==='chirp')bend()});
   b.addEventListener('contextmenu',e=>e.preventDefault());
-  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();go()}});b.addEventListener('keyup',()=>bend())}
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();go()}});b.addEventListener('keyup',()=>{if(k==='chirp')bend()})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bend()});
 $('con').append($('rm')); /* 放在會縮放的 .w 外面，定位才準 */
 const ropen=v=>{bend();const e=$('rm');e.hidden=!v;if(!v)return;rshow();
@@ -383,6 +387,8 @@ all('#rm [data-r]:not([data-r=chirp]):not([data-r=push])').forEach(b=>b.onclick=
   if(k==='pa'){ropen(false);return goTab(false)}
   if(k[0]==='v'){const v=Math.max(0,Math.min(100,+$('vol').value+(k==='vu'?10:-10)));$('vol').value=v;$('vol').dispatchEvent(new Event('input'));return}
   rset(k)});
+/* 喇叭鍵：沒開電源是一般車喇叭，開了電源就變汽笛 */
+function hornShow(){const t=pw?'汽笛<small>按住</small>':'喇叭<small>HORN，按住</small>',b=$('horn');if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=t}}
 const tog=(b,v)=>b.setAttribute('aria-pressed',v),is=b=>b.getAttribute('aria-pressed')==='true';
 /* 燈條：六顆全紅，每顆每秒最多閃三次 */
 /* 流動：從一頭進、另一頭出，全暗一下才重來，不會頭尾同時亮 */
@@ -586,9 +592,9 @@ const TOUR=[
   ['#ld','換閃法','轉旋鈕，或直接點旁邊的字，上面的燈就會換一種閃法。'],
   ['.tt','方向燈','左轉、右轉，中間是雙黃燈。再按一次就關掉。'],
   ['#dial','換警報聲','轉到想要的聲音。「待機」不會響，「手動」要按住警笛才響。左上可以開低頻模式。'],
-  ['#rbw','遙控器','按下去會換成一支遙控器：勤務是燈加警報，警示只有燈，警笛只有聲音，汽笛和驅離要按住才響。'],
+  ['#rbw','遙控器','按下去會換成一支遙控器：勤務是燈加警報，警示只有燈，警笛只有聲音，汽笛要按住，驅離按一下就會響完一聲。'],
   ['.vk','音量','只管警報聲和警笛，喇叭、方向燈不受影響。一開始是 0%，轉一格是 10%，點右半邊大一格，點左半邊小一格。'],
-  ['.hold','喇叭、驅離、警笛','電源開著，按住才會響。喇叭、驅離放開就停，警笛放開會慢慢降下來。'],
+  ['.hold','喇叭、驅離、警笛','喇叭按住才響，開電源後會變成汽笛。另外兩顆要先開電源：驅離按一下響一聲；警笛按住拉高，放開會慢慢降下來。'],
   ['#tB','出動廣播','另一頁是出動廣播，點這裡就會切過去。接下來帶你看怎麼用。'],
   /* 第四格 b＝廣播頁，e＝廣播頁的救護 */
   ['.seg','火警或救護','先選要播哪一種。兩種的警笛聲和念法不一樣。','b'],
@@ -626,7 +632,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-29';
+(()=>{const VER='20261231-30';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
