@@ -130,14 +130,11 @@ details{border-top:1px solid var(--line)}summary{min-height:52px;line-height:52p
 <div class="two"><div><label for="unit">出動車輛</label><input id="unit" type="text" value="八德11、八德12"></div><div><label for="loc">地點</label><input id="loc" type="text" value="台北市" placeholder="例如 台北市八德路四段100號"></div></div>
 <details><summary>聲音設定</summary><div class="adv">
 <div><label for="type">開頭喊的案類</label><input id="type" type="text" value="火警"></div>
-<div class="two"><div class="r"><label for="rate">語速 <b id="rate-o"></b></label><input id="rate" type="range" min="0.6" max="1.4" step="0.1" value="1"></div>
-<div class="r"><label for="arate">地址語速 <b id="arate-o"></b></label><input id="arate" type="range" min="0.4" max="1.2" step="0.05" value="0.65"></div>
-<div class="r"><label for="gap">分隊名後停頓（秒） <b id="gap-o"></b></label><input id="gap" type="range" min="0" max="2" step="0.1" value="0.1"></div>
-<div><label for="sep">地址分段停頓</label><select id="sep"><option value="g" selected>最短（分三段）</option><option value=" ">短（每段都分）</option><option value="、">中</option><option value="，">長</option></select></div>
+<div class="two"><div class="r"><label for="rate">語速 <b id="rate-o"></b></label><input id="rate" type="range" min="0.4" max="1.2" step="0.05" value="0.75"></div>
 <div class="r fo"><label for="n">開頭長鈴次數 <b id="n-o"></b></label><input id="n" type="range" min="1" max="3" value="1"></div>
 <div class="r fo"><label for="pit">鈴聲音高（%） <b id="pit-o"></b></label><input id="pit" type="range" min="80" max="140" step="2" value="100"></div></div>
 <button id="try" class="fo">試聽鈴聲</button>
-<div><label class="ck"><input id="siren" type="checkbox" checked>最前面加警笛聲</label><label class="ck fo"><input id="endb" type="checkbox" checked>播報完再響長鈴 3 秒</label><label class="ck"><input id="radio" type="checkbox" checked>車號的 1 念ㄧㄠ</label><label class="ck"><input id="drill" type="checkbox">開頭念「演練」</label></div>
+<div><label class="ck"><input id="siren" type="checkbox" checked>最前面加警笛聲</label><label class="ck fo"><input id="endb" type="checkbox" checked>播報完再響長鈴</label><label class="ck"><input id="radio" type="checkbox" checked>車號的 1 念ㄧㄠ</label><label class="ck"><input id="drill" type="checkbox">開頭念「演練」</label></div>
 </div></details>
 <p class="note">聲音跟真的出勤很像。在分隊或公共場所播放前，請先告知旁邊的人這是演練。</p>
 </main>
@@ -172,7 +169,7 @@ function draw(){
   const[t,u,l]=val(),c=sub();
   $('call').textContent=t+' '+t+(c?' '+c:'');$('dU').textContent=u;$('dL').textContent=l;
   all('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===$('sub').value.trim()));
-  ['rate','arate','gap','n','pit'].forEach(i=>$(i+'-o').textContent=$(i).value);
+  ['rate','n','pit'].forEach(i=>$(i+'-o').textContent=$(i).value);
 }
 function look(){$('mF').setAttribute('aria-pressed',mode==='F');$('mE').setAttribute('aria-pressed',mode==='E');document.documentElement.classList.toggle('ems',mode==='E')}
 function pick(k){if(k===mode)return;stop();M[mode]=[$('type').value,$('unit').value];mode=k;[$('type').value,$('unit').value]=M[k];look();draw();vehicle(k==='E'?'amb':'fire');fit()}
@@ -213,14 +210,14 @@ async function fin(id){
 $('try').onclick=()=>{stop();const id=run;ring(1,id).then(s=>{tm=setTimeout(()=>{if(id===run)stop()},s*1000)}).catch(()=>stop('鈴聲無法播放'))};
 
 const N='[0-9０-９一二三四五六七八九十百]+',AD=new RegExp('^(.{2}[市縣])?(.{1,3}?[區鄉鎮市])?(.+?(?:大道|路|街))?('+N+'段)?('+N+'巷)?('+N+'弄)?(.*)$');
-const seg=a=>a.split(/[\s,，、]+/).filter(Boolean).flatMap(x=>{const m=x.match(AD).slice(1).map(v=>v||'');return $('sep').value==='g'?[m[0]+m[1],m[2]+m[3],m[4]+m[5]+m[6]]:m}).filter(Boolean).join($('sep').value==='g'?' ':$('sep').value);
+const seg=a=>a.replace(/[\s,，、]+/g,''); /* 地址連著念，不分段 */
 const dg=s=>$('radio').checked?s.replace(/[0-9]/g,d=>'洞腰兩三四五六拐八九'[d]):s;
 function script(){
-  const[t,u,l]=val(),r=+$('rate').value,c=sub(),H=t+'，'+t+(c?'，'+c:'')+'。出動，';
+  const[t,u,l]=val(),r=+$('rate').value,c=sub(),H=t+t+c+'出動';
   /* 每台車都念單位名：打「八德11、12」也會念成「八德11、八德12」 */
   let pre='';const U=u.split(/[、,，\s]+/).filter(Boolean).map(x=>{const m=x.match(/^([^0-9]*)([0-9].*)$/);if(!m)return[x,''];pre=m[1]||pre;return[pre,m[2]]});
-  const say=U.flatMap(([a,b],k)=>{const h=k?'':H,e=k===U.length-1?'。':'，';return a&&b?[[h+a,r,$('gap').value*1000],[dg(b)+e,r,0]]:[[h+a+dg(b)+e,r,0]]});
-  const one=[...say,['地點 '+seg(l)+'。',+$('arate').value,0]];
+  /* 一輪就是一整句，中間沒有標點，語音才不會停頓 */
+  const one=[[H+U.map(([a,b])=>a+dg(b)).join('')+'地點'+seg(l)+'。',r,0]];
   return[...($('drill').checked?[['演練，演練。',r,0]]:[]),...one,...one];
 }
 $('play').onclick=async()=>{
@@ -637,7 +634,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20261231-31';
+(()=>{const VER='20261231-32';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
