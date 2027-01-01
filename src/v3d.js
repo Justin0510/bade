@@ -10,7 +10,7 @@ import {toCreasedNormals,mergeGeometries,mergeVertices} from 'three/examples/jsm
 import {vanSurf,F as VF,B as VB,AR,AY} from './vansurf.js';
 import INK from './ink3.json';
 import {TessellateModifier} from 'three/examples/jsm/modifiers/TessellateModifier.js';
-const INKT={'松山媽祖':'mazu','松山媽祖貳拾壹號':'num21','松山媽祖貳拾柒號':'num','臺北市政府消防局救護車':'bureau','臺北市政府消防局':'tfd','小型水箱消防車':'pump','台北市松山慈祐宮 捐贈':'don','永保安康':'safe','八德92':'bade','119RESCUE':'rescue','中崙11':'zl','3號':'no3','臺北市義勇消防總隊':'corps','消防後勤車':'log','總重7.5噸':'ton','限乘7人':'ppl'};
+const INKT={'松山媽祖':'mazu','松山媽祖貳拾壹號':'num21','松山媽祖貳拾柒號':'num','臺北市政府消防局救護車':'bureau','臺北市政府消防局':'tfd','小型水箱消防車':'pump','台北市松山慈祐宮 捐贈':'don','永保安康':'safe','八德91':'bade','119RESCUE':'rescue','八德11':'zl','3號':'no3','臺北市義勇消防總隊':'corps','消防後勤車':'log','總重7.5噸':'ton','限乘7人':'ppl'};
 /* 圖片載好再畫上去；order 是反向排列時的字序 */
 function inkTex(k,color,rev,after){const[w,h,b,cut]=INK[k],c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const im=new Image();
   im.onload=()=>{const x=c.getContext('2d');if(rev&&cut){let p=0;for(let i=cut.length-2;i>=0;i--){const l=cut[i+1]-cut[i];x.drawImage(im,cut[i],0,l,h,p,0,l,h);p+=l}}else x.drawImage(im,0,0);
@@ -20,7 +20,7 @@ const std=(color,roughness=.6,metalness=0,o={})=>new T.MeshStandardMaterial({col
 const paintM=c=>new T.MeshPhysicalMaterial({color:c,roughness:.38,metalness:.05,clearcoat:1,clearcoatRoughness:.08});
 const D2={side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1};
 let M;
-function mats(){M={lampIn:std('#3c444b',.25,.7),liner:std('#17191b',.95,0,{side:T.DoubleSide}),charL:std('#4a4f55',.6,.15),refl:new T.MeshStandardMaterial({color:'#6f7a82',roughness:.22,metalness:.85,...D2}),rim:std('#c3c9cd',.35,.55),bowl:std('#0c0e10',.25,.6,D2),cover:new T.MeshPhysicalMaterial({color:'#dfeaf2',roughness:.03,metalness:0,transparent:true,opacity:.1,clearcoat:1,envMapIntensity:.9,side:T.DoubleSide,depthWrite:false}),darkD:std('#08090a',.9,0,{side:T.DoubleSide}),red:paintM('#b40a10'),fire:paintM('#cf0a12'),wine:new T.MeshPhysicalMaterial({color:'#560c1b',roughness:.34,metalness:.45,clearcoat:1,clearcoatRoughness:.06}),lensS:std('#59636a',.3,.35,D2),wineD:std('#2f0710',.5,.2,D2),lens:new T.MeshPhysicalMaterial({color:'#aeb7bd',roughness:.12,metalness:.55,clearcoat:1,...D2}),fluo:std('#d8f000',.45,0,{...D2,emissive:'#8a9a00',emissiveIntensity:.35}),stripe:std('#b5231c',.55,0,D2),crim:std('#a81219',.5,0,D2),char:std('#33373b',.72,.1),charD:std('#33373b',.72,.1),lineR:std('#21040a',.8,0,D2),lensD:std('#14171a',.15,.4,D2),glassG:std('#1b2426',.2,.3,D2),white:paintM('#e9ebec'),whiteN:paintM('#e9ebec'),whiteN2:paintM('#e4e6e8'),silver:std('#b9bec3',.38,.85),chrome:std('#e6e9ec',.14,1),black:std('#15171a',.62),trim:std('#0b0c0e',.5,.1,D2),dark:std('#08090a',.9),rubber:std('#121314',.92),
+function mats(){M={glossK:new T.MeshPhysicalMaterial({color:'#0a0b0d',roughness:.12,clearcoat:1}),lampIn:std('#3c444b',.25,.7),liner:std('#17191b',.95,0,{side:T.DoubleSide}),charL:std('#4a4f55',.6,.15),refl:new T.MeshStandardMaterial({color:'#6f7a82',roughness:.22,metalness:.85,...D2}),rim:std('#c3c9cd',.35,.55),bowl:std('#0c0e10',.25,.6,D2),cover:new T.MeshPhysicalMaterial({color:'#dfeaf2',roughness:.03,metalness:0,transparent:true,opacity:.1,clearcoat:1,envMapIntensity:.9,side:T.DoubleSide,depthWrite:false}),darkD:std('#08090a',.9,0,{side:T.DoubleSide}),red:paintM('#b40a10'),fire:paintM('#cf0a12'),wine:new T.MeshPhysicalMaterial({color:'#560c1b',roughness:.34,metalness:.45,clearcoat:1,clearcoatRoughness:.06}),lensS:std('#59636a',.3,.35,D2),wineD:std('#2f0710',.5,.2,D2),lens:new T.MeshPhysicalMaterial({color:'#aeb7bd',roughness:.12,metalness:.55,clearcoat:1,...D2}),fluo:std('#d8f000',.45,0,{...D2,emissive:'#8a9a00',emissiveIntensity:.35}),stripe:std('#b5231c',.55,0,D2),crim:std('#a81219',.5,0,D2),char:std('#33373b',.72,.1),charD:std('#33373b',.72,.1),lineR:std('#21040a',.8,0,D2),lensD:std('#14171a',.15,.4,D2),glassG:std('#1b2426',.2,.3,D2),white:paintM('#e9ebec'),whiteN:paintM('#e9ebec'),whiteN2:paintM('#e4e6e8'),silver:std('#b9bec3',.38,.85),chrome:std('#e6e9ec',.14,1),black:std('#15171a',.62),trim:std('#0b0c0e',.5,.1,D2),dark:std('#08090a',.9),rubber:std('#121314',.92),
   glass:new T.MeshPhysicalMaterial({color:'#10191d',roughness:.16,metalness:0,specularIntensity:.45,envMapIntensity:.9,...D2}),frost:std('#cfd8dc',.5,0,D2),whiteF:std('#f2f3f3',.5,0,D2),yellowF:std('#f2c500',.5,0,D2),redF:std('#c20d12',.45,0,D2),orangeF:std('#ef6a10',.5,0,D2),
   line:std('#1a0304',.8,0,D2),lineW:std('#6f767b',.8,0,D2),deck:std('#7d8388',.55,.6)}}
 
@@ -97,9 +97,12 @@ function wheel(x,z,r,w,truck){
 
 /* ── 燈 ── */
 /* 光暈：中心白熱，往外才是燈的顏色；GK 是放大倍數，亮的總面積壓在閃光門檻內（見 frame） */
+const grad=(S,v)=>{if(v>=1)return S.at(-1).slice(1);let k=1;while(k<S.length-1&&S[k][0]<v)k++;const a=S[k-1],b=S[k],t=(v-a[0])/(b[0]-a[0]);return a.slice(1).map((q,i)=>q+(b[i+1]-q)*t)};
+const dotTex=(n,f,m=n)=>{const d=new Uint8Array(n*m*4);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const c=f((i+.5)/n*2-1,(j+.5)/m*2-1);for(let q=0;q<4;q++)d[(j*n+i)*4+q]=Math.round(Math.max(0,Math.min(255,c[q])))}const t=new T.DataTexture(d,n,m);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
 const GK=2.1,glowC={};
 function glowOf(col,streak){const k=col+(streak?1:0);if(glowC[k])return glowC[k];const q=new T.Color(col),[r,g,b]=[q.r,q.g,q.b].map(v=>Math.round((v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)*255)),mix=(t,a)=>`rgba(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)},${a})`;
-  return glowC[k]=canvasTex(256,256,(c,w)=>{const d=c.createRadialGradient(128,128,0,128,128,128);for(const[p,t,a]of streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.12,1,1],[.2,.6,1],[.3,.16,.86],[.42,.03,.46],[.58,0,.17],[.78,0,.04],[1,0,0]])d.addColorStop(p,mix(t,a));c.fillStyle=d;c.fillRect(0,0,w,w)})}
+  const st=streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.12,1,1],[.2,.6,1],[.3,.16,.86],[.42,.03,.46],[.58,0,.17],[.78,0,.04],[1,0,0]];
+  return glowC[k]=dotTex(128,(x,y)=>{const[t,a]=grad(st,Math.hypot(x,y));return[r+(255-r)*t,g+(255-g)*t,b+(255-b)*t,a*255]})}
 /* key：數字＝跟燈條第幾顆同步；'A'／'B'＝燈條左半／右半；'H' 頭燈、'T' 尾燈、'L'／'R' 方向燈 */
 function lamp(key,mesh,col,off,size,pos,pw=2.4){
   const m=new T.MeshStandardMaterial({color:off,roughness:.25,emissive:col,emissiveIntensity:0});mesh.material=m;mesh.castShadow=false;let s=null;
@@ -162,7 +165,7 @@ function fire(){
   const slash=(x,w,y0,y1,k,m,off=.007)=>side(rpoly([[x,y0],[x+w,y0],[x+w-(y1-y0)*k,y1],[x-(y1-y0)*k,y1]],.001),m,off);
   for(let i=0;i<6;i++)slash(1.17+i*.315,.155,1.0,1.25,.62,M.fluo);side(rpoly([[2.94,1.0],[3.1,1.0],[2.79,1.25],[2.785,1.25]],.001),M.fluo,.007);
   both(s=>{for(const x of[1.13,2.1]){box(.1,.25,.035,M.black,x,1.11,s*1.005,.03);box(.045,.17,.03,M.trim,x+.0,1.11,s*1.026,.012)}});
-  sideText('臺北市政府消防局','#ffffff',.066,3.08,.962,{rev:1});sideText('總重7.5噸','#ffffff',.042,3.08,.905);sideText('限乘7人','#ffffff',.042,3.08,.855);
+  sideText('臺北市政府消防局','#ffffff',.075,3.1,.953,{rev:1});sideText('總重7.5噸','#ffffff',.066,3.1,.872,{rev:1});sideText('限乘7人','#ffffff',.066,3.1,.798,{rev:1});
   both(s=>{const t=box(.12,.055,.03,M.chrome,3.06,.7,s*1.0,.012);lamp(s>0?'R':'L',t,AMB,'#d8dcdf',.3,[3.06,.7,s*1.05]);
     /* 大後視鏡：從車頂彎下來的支架 */
     rod([2.95,2.2,s*.93],[3.12,2.16,s*1.16],.014,M.black);rod([3.12,2.16,s*1.16],[3.16,1.4,s*1.18],.014,M.black);rod([3.16,1.4,s*1.18],[3.14,1.3,s*.98],.014,M.black);
@@ -180,12 +183,11 @@ function fire(){
   mid([[0,.825],[.67,.825],[.67,.68],[0,.68]],M.trim,{d:.005,r:.01,b:.001});for(const y of[.72,.755,.79])mid(bar(0,.64,y,.008),M.char,{d0:.005,d:.008,r:.002,b:.002});
   part(bar(.46,.6,1.15,.05),M.black,{d:.018,r:.008});part(bar(.475,.585,1.15,.034),M.refl,{d0:.018,d:.004,r:.004,b:.001});part(bar(.79,.93,1.3,.035),M.black,{d:.006,r:.008,b:.002});mid([[0,1.345],[.9,1.34],[.9,1.346],[0,1.351]],M.line,{d:.002,r:.001,b:0});
   box(.3,.27,2.06,M.fire,3.25,.5,0,.07);both(s=>{face(.2,.1,M.trim,3.403,.5,s*.48,.02);face(.17,.1,M.black,3.403,.5,s*.81,.02);face(.145,.075,M.refl,3.406,.5,s*.81,.015);box(.16,.03,.02,M.chrome,3.15,.5,s*1.03,.005);ghost(s>0?'P0':'P1',RED,.5,onS(s*.53,1.15,.08),2.4)});
-  {const[m,k]=decalM('3號','#ffffff');face(.11*k,.11,m,3.296,1.16,-.3,.001).material=m;G.children.at(-1).geometry=(g=>{g.rotateY(Math.PI/2);return g})(new T.PlaneGeometry(.11*k,.11))}
-  fText2('中崙11','#ffe14a',.1,[3.0,2.03],-.58);
+  fText2('八德11','#ffe14a',.165,[2.985,2.055],-.5);{const[m,k]=decalM('八德11','#ffffff'),g=new T.PlaneGeometry(.17*k,.17);g.rotateY(-Math.PI/2);g.translate(-3.341,2.13,-.22);add(g,m).castShadow=false}
   /* ── 車頂警示燈：薄型 LED，架在紅色鋼管上 ── */
-  both(s=>{rod([2.72,2.315,s*.6],[2.52,2.5,s*.6],.018,M.fire);rod([2.14,2.315,s*.6],[2.36,2.5,s*.6],.018,M.fire);box(.26,.02,.05,M.fire,2.44,2.508,s*.6,.006)});rod([2.42,2.49,-.7],[2.42,2.49,.7],.02,M.fire);
+  both(s=>{rod([2.6,2.325,s*.6],[2.5,2.378,s*.6],.016,M.fire);rod([2.28,2.325,s*.6],[2.38,2.378,s*.6],.016,M.fire);box(.3,.018,.05,M.fire,2.44,2.383,s*.6,.006);for(const x of[2.6,2.28])box(.07,.02,.07,M.fire,x,2.343,s*.6,.006)});
   {/* 直的長條燈：黑底座、透明燈罩、裡面一格一格的 LED 模組，前後都有 */
-    const X=2.44,Y=2.525,W=.86,D=.135,st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
+    const X=2.44,Y=2.39,W=.86,D=.135,st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
     slabY(st(W,D),Y,.022,M.black,X,.005);slabY(st(W-.03,D-.03,.08),Y+.02,.058,M.bowl,X,.002);slabY(st(W-.012,D-.012,.09),Y+.076,.014,M.black,X,.005);
     const t=ledT(),n=12,sg=(W-.1)*2/n;
     for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.012,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.36:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.roughness=.25}}
@@ -353,7 +355,7 @@ function shellBody(mat,top,bar){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(ix);splitLow(add(g,mat),bar);
   /* 輪拱：車身往內摺的邊，裡面是深色內襯 */
   for(const c of[Fx,Bx]){const A0=arcP(c,fa-.02,Math.PI-fa+.02,96),mk=(ring,m,keep)=>{const A=keep?A0.filter(keep):A0;const v=[],i2=[];A.forEach(([x,y])=>{const z=SF.zs(x,y),d=[(x-c)/AR0,(y-AY0)/AR0];for(const[dr,dz]of ring)v.push(x+d[0]*dr,y+d[1]*dr,dz>0?dz:z+dz)});const k=ring.length;for(let i=0;i<A.length-1;i++)for(let j=0;j<k-1;j++){const a=i*k+j;i2.push(a,a+k,a+1,a+1,a+k,a+k+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(i2);g.computeVertexNormals();for(const o of[g,(()=>{const q=g.clone(),p=q.attributes.position;for(let n=0;n<p.count;n++)p.setZ(n,-p.getZ(n));q.computeVertexNormals();return q})()])add(o,m).castShadow=false};
-    const mm=mat.clone();mm.side=T.DoubleSide;const LP=[[.0005,0],[-.003,-.0015],[-.0055,-.006],[-.006,-.03]],isB=([x,y])=>c===Fx?x>c&&y<.68:x<c&&y<.56;if(bar){const b2=bar.clone();b2.side=T.DoubleSide;mk(LP,mm,p=>!isB(p));mk([[.004,.0],[.001,.008],[-.004,.004],[-.007,-.03]].map(([a,b])=>[a,b>0?b/1e3*0+b-.008:b]),b2,isB)}else mk(LP,mm);mk([[-.005,-.022],[.012,-.04],[.012,.5]],M.liner);both(s=>{const o=add(new T.CircleGeometry(AR0+.02,40),M.liner,c,AY0,s*.5);if(s<0)o.rotation.y=Math.PI;o.castShadow=false})}
+    const mm=mat.clone();mm.side=T.DoubleSide;const LP=[[.0005,0],[-.003,-.0015],[-.0055,-.006],[-.006,-.03]],isB=([x,y])=>c===Fx?x>c&&y<.68:x<c&&y<.56;if(bar){const b2=bar.clone();b2.side=T.DoubleSide;mk(LP,mm,p=>!isB(p));mk([[.004,.0],[.001,.008],[-.004,.004],[-.007,-.03]].map(([a,b])=>[a,b>0?b/1e3*0+b-.008:b]),b2,isB)}else mk(LP,mm);mk([[-.005,-.022],[.012,-.04],[.012,.5]],M.liner);both(s=>{const o=add((()=>{const S=new T.Shape(),R=AR0+.015,a=Math.asin((.27-AY0)/R);S.absarc(0,0,R,a,Math.PI-a,false);S.closePath();return new T.ShapeGeometry(S,40)})(),M.liner,c,AY0,s*.5);if(s<0)o.rotation.y=Math.PI;o.castShadow=false})}
   box(2.5,.2,1.7,M.dark,-.04,.3,0,.03);box(.5,.16,1.5,M.dark,-2.3,.37,0,.03);box(.4,.14,1.3,M.dark,2.22,.33,0,.03)}
 const Fx=VF,Bx=VB,AR0=AR,AY0=AY;
 
@@ -361,7 +363,7 @@ const Fx=VF,Bx=VB,AR0=AR,AY0=AY;
 function vanCommon(mat,top){
   SF=SFS[+top]||(SFS[+top]=vanSurf(top));shellBody(mat,top,top?M.char:null);const ln=top?M.lineW:M.lineR,gl={d0:.0016,r:.04,g:.04},fr={d0:.0008,g:.04};
   /* 擋風玻璃：黑邊＋玻璃，下面一條黑色通風飾板 */
-  const ws=(a,b,t)=>{const o=[];for(let i=-8;i<=8;i++){const q=i/8;o.push([q*(.826-a),1.334+.018*q*q+b])}for(let i=8;i>=-8;i--){const q=i/8;o.push([q*(.705-a),1.853-.012*q*q-t])}return o};
+  const ws=(a,b,t)=>{const o=[];for(let i=-8;i<=8;i++){const q=i/8;o.push([q*(.812-a),1.334+.018*q*q+b])}for(let i=8;i>=-8;i--){const q=i/8;o.push([q*(.676-a),1.853-.012*q*q-t])}return o};
   one(ws(-.008,-.02,-.006),mW,M.trim,{d0:.001,r:.03,g:.04});one(ws(.022,.035,.022),mW,M.glass,{d0:.0022,r:.05,g:.05});
   for(const z of[.42,-.3]){const a=mW(z+.3,1.352),b=mW(z-.34,1.42);rod(a[0].map((v,i)=>v+a[1][i]*.02),b[0].map((v,i)=>v+b[1][i]*.016),.008,M.black);cyl(.018,.04,M.black,a[0][0]+.01,a[0][1]+.02,a[0][2])}
   /* 前門窗＋三角窗黑塊、滑門窗、後側窗 */
@@ -511,18 +513,23 @@ function amb(){
   const dT=discT();{const[m,k]=decalM('松山媽祖','#c3141b',{sp:.14}),h=.09,w=h*k;both(s=>{const M1=s>0?mS:mSL;stick(m,w,h,1.07,1.165,M1,s);stick(picM(dT),.1,.1,1.07-s*(w/2+.07),1.165,M1,s)})}
   sTxt('松山媽祖貳拾柒號','#c3141b',.095,.005,1.172,{sp:.02});sTxt('臺北市政府消防局救護車','#16181b',.095,-.92,1.2,{sp:.1});sTxt('台北市松山慈祐宮 捐贈','#16181b',.085,-.93,.845,{sp:.06});
   /* 擋風玻璃兩側的黃色反光條，窗框和玻璃邊各一條 */
-  two([[.828,1.352],[.858,1.352],[.737,1.846],[.708,1.846]],mW,M.fluo,{d0:.0042,r:.002,g:.012});two([[1.49,1.335],[1.455,1.33],[1.3,1.5],[1.1,1.672],[.935,1.79],[.885,1.84],[.93,1.843],[1.09,1.728],[1.31,1.535]].flatMap(p=>[p]),mS,M.fluo,{d0:.0042,r:.03,g:.012});
+  {const Q=arcM(.3,1,1.7),st=(A0,A1,B0,B1)=>{const e=(a,b)=>Array.from({length:19},(_,i)=>{const t=i/18,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;return Q.U(a[0]+(b[0]-a[0])*t,y,z)});two([...e(A0,A1),...e(B0,B1).reverse()],Q.mp,M.fluo,{d0:.0042,r:.004,g:.012})};
+    st([1.565,1.352,.822],[.945,1.85,.684],[1.535,1.345,.853],[.927,1.85,.717]);st([1.49,1.345,.866],[.905,1.85,.742],[1.455,1.34,.885],[.87,1.85,.772])}
   /* 引擎蓋反寫的 119 */
   {const[m,k]=decalM('119','#c3141b',{font:'"Arial Black",Impact,"Arial Bold",Arial,sans-serif',sp:.16}),h=.56;stick(m,h*k*1.16,h,0,.42,mT,1)}
   {const[p]=mS(1.72,1.215);rod([p[0],p[1]+.02,p[2]-.02],[p[0]+.05,2.2,p[2]],.005,M.chrome);cyl(.015,.12,M.black,p[0],p[1]+.05,p[2]-.015)}
-  /* ── 高頂前方的橢圓形大警示燈 ── */
-  {const c=mW(0,2.215),N0=c[1],P0=c[0],D=[N0[1],-N0[0]],rot=Math.atan2(N0[1],N0[0]),oval=(m,a,b,cz,w,dn=0)=>{const g=new T.SphereGeometry(1,72,36),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),k=Math.sqrt(Math.max(0,1-Math.abs(z)**2.5)),l=Math.hypot(p.getX(i),p.getY(i))||1,bw=SF.KB(2.2)*(z*cz)**2*.8;p.setXYZ(i,p.getX(i)/l*k*b,p.getY(i)/l*k*a,z*cz);p.setX(i,p.getX(i)-bw*N0[0])}g.rotateZ(rot);g.translate(P0[0]+N0[0]*w+dn*D[0],P0[1]+N0[1]*w+dn*D[1],0);g.computeVertexNormals();return add(g,m)};
-    oval(M.black,.15,.05,.64,0,.004);
-    const lens=new T.MeshPhysicalMaterial({color:'#7c0b15',roughness:.05,clearcoat:1,transparent:true,opacity:.42,depthWrite:false}),L0=oval(lens,.136,.125,.62,.004);L0.renderOrder=2;
-    {const bm=M.black.clone();bm.side=T.DoubleSide;bm.clippingPlanes=[new T.Plane(new T.Vector3(D[0],D[1],0),-(D[0]*P0[0]+D[1]*P0[1])-.05)];oval(bm,.1365,.1255,.6215,.004).castShadow=false}
-    for(const z of[-.34,0,.34])add(new T.SphereGeometry(.01,10,8),M.chrome,P0[0]+.098*D[0]+.082*N0[0]-.01,P0[1]+.098*D[1]+.082*N0[1],z);
-    [.35,.115,-.115,-.35].forEach((z,i)=>{const w=.05-.02*z*z,o=box(.06,.085,.2,M.red,P0[0]+N0[0]*w-D[0]*.016,P0[1]+N0[1]*w-D[1]*.016,z,.026);o.rotation.z=rot;lamp(i,o,RED,'#5c0c12',.66,[P0[0]+N0[0]*.16,P0[1]+N0[1]*.16,z],2.6)});
-    const wt=(t,c2,h,z,y,o)=>{const[m,k]=decalM(t,c2,o);stick(m,h*k,h,z,y,mW,-1);return h*k};wt('松山媽祖','#c3141b',.095,-.06,1.983,{sp:.18});stick(picM(dT),.15,.1,.42,1.985,mW,-1);wt('八德92','#f0b41c',.05,.46,1.822)}
+  /* ── 高頂前方的橢圓形大警示燈：一整個弧形罩子，上面紅、下面黑，邊緣貼著車頂收薄 ── */
+  {const yc=2.203,za=.615,yb=.112,rho=(z,y)=>(Math.abs(z/za)**2.3+Math.abs((y-yc)/yb)**2.1)**(1/2.2),dm=(z,y)=>{const[p,n]=mW(z,y),h=.008+.09*Math.sqrt(Math.max(0,1-rho(z,y)**2));return p.map((v,i)=>v+n[i]*h)},
+      mD=(z,y)=>{const e=.004,k=rho(z,y),c=k>.985?.985/k:1,Z=z*c,Y=yc+(y-yc)*c,a=dm(Z-e,Y),b=dm(Z+e,Y),q=dm(Z,Y-e),d=dm(Z,Y+e),u=b.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-q[i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)*(n[0]<0?-1:1);n=n.map(v=>v/l);return[dm(z,y),n]},
+      el=(k,lo,hi,a,b)=>{let P=Array.from({length:160},(_,i)=>{const t=i/160*Math.PI*2,C=Math.cos(t),S=Math.sin(t);return[za*k*Math.sign(C)*Math.abs(C)**(2/2.3),yc+yb*k*Math.sign(S)*Math.abs(S)**(2/2.1)]});P=clipH(clipH(P,1,lo,1),1,hi,0);return clipH(clipH(P,0,a,1),0,b,0)},ys=2.122;
+    one(el(1.045,0,9,-9,9),mW,M.black,{d0:.001,d:.016,b:.007,r:0,g:.03});
+    one(el(1,0,ys,-9,9),mD,M.glossK,{d0:0,r:0,g:.02});one(el(1,ys-.004,ys+.003,-9,9),mD,M.chrome,{d0:.0012,r:0,g:.02});
+    /* 罩子平常是暗紅色；亮的時候是裡面的長方形燈組最亮，罩子只微微透紅 */
+    [[.22,9],[0,.22],[-.22,0],[-9,-.22]].forEach(([a,b],i)=>{const o=one(el(1,ys+.003,9,a,b),mD,M.red,{d0:0,r:0,g:.018}),zc=[.33,.11,-.11,-.33][i],[p,n]=mD(zc,2.172);
+      lamp(i,o,RED,'#720911');let q=L.at(-1);q.pw=.5;q.m.roughness=.07;q.m.envMapIntensity=1.4;
+      const k0=.096,e=.006*(i===0||i===3?1:0);one([[zc-k0,2.137],[zc+k0,2.137],[zc+k0,2.205-e],[zc-k0,2.205-e]],mD,M.red,{d0:.0009,r:.01,g:.018});lamp(i,G.children.at(-1),'#ff3a22','#7d0c14',.5,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc],4.5);q=L.at(-1);q.m.roughness=.07});
+    for(const z of[-.32,0,.32])one(disc2(z,2.107,.0075,16),mD,M.chrome,{d0:.001,d:.004,b:.002,r:0,g:.02});
+    const wt=(t,c2,h,z,y,o)=>{const[m,k]=decalM(t,c2,o);stick(m,h*k*1.38,h,z,y,mW,-1)};wt('松山媽祖','#c3141b',.112,-.105,1.985,{sp:.18});stick(picM(dT),.185,.134,.47,1.985,mW,-1);wt('八德91','#f0b41c',.082,.42,1.792)}
   /* ── 車尾：對開門 ── */
   two([[.018,1.305],[.02,1.865],[.03,1.9],[.56,1.9],[.645,1.84],[.7,1.4],[.655,1.33],[.56,1.305]],mR,M.trim,{d0:.001,r:[.02,.02,.02,.05,.08,.06,.05,.04],g:.04});two([[.05,1.34],[.05,1.87],[.55,1.87],[.615,1.82],[.665,1.42],[.625,1.36],[.55,1.34]],mR,M.glass,{d0:.002,r:.05,g:.05});
   const rl=(P,w=.006)=>two(ribb(P.flatMap((p,i,a)=>i?[[(p[0]+a[i-1][0])/2,(p[1]+a[i-1][1])/2],p]:[p]),w),mR,ln,{d0:.0009,r:0,g:.04});one([[-.003,.58],[.003,.58],[.003,2.39],[-.003,2.39]],mR,ln,{d0:.0009,r:0,g:.05});rl([[.76,.58],[.77,.8],[.772,1.1],[.765,1.25],[.7,1.7],[.655,2.0],[.57,2.36]]);
@@ -535,7 +542,7 @@ function amb(){
   one(disc2(.02,1.02,.055,40),mR,M.chrome,{d0:.002,d:.012,b:.005,r:0,g:.02});one(disc2(.02,1.02,.042,40),mR,M.bowl,{d0:.0135,d:.001,b:0,r:0,g:.02});
   box(.06,.06,.08,M.black,...at(0,1.965,.025),.02);{const b=at(0,2.4,.0);box(.03,.02,.3,M.red,b[0]-.004,b[1],0,.006)}
   for(const[q,z]of[['seal1',.17],['seal2',-.17]])stick(picM(inkTex(q,'#c3141b')[0]),.17,.17,z,2.13,mR,1);
-  const rt=(t,h,y,z,c)=>{const[m,k]=decalM(t,c);stick(m,h*k,h,z,y,mR,1)};rt('八德92',.075,1.81,-.42,'#f0b41c');rt('松山媽祖',.07,1.81,.44,'#d01a20');stick(picM(dT),.1,.1,.19,1.81,mR,1);
+  const rt=(t,h,y,z,c)=>{const[m,k]=decalM(t,c);stick(m,h*k,h,z,y,mR,1)};rt('八德91',.12,1.785,-.36,'#f0b41c');rt('松山媽祖',.074,1.79,.395,'#d01a20');stick(picM(dT),.115,.115,.125,1.79,mR,1);
   const{A:Q,H,mp0}=rearBumper(M.char,.55,.09);two([Q.X(-2.19,.395),Q.X(-2.5,.395),Q.X(-2.49,.5),Q.X(-2.185,.5)],Q.mp,M.crim,{d0:.0165,r:.004,g:.02,h:H});two([[Q.Zb(.42,.37)[0],.35],[Q.Zb(.8,.37)[0],.35],[Q.Zb(.8,.37)[0],.382],[Q.Zb(.42,.37)[0],.382]],Q.mp,M.redF,{d0:.017,r:.008,g:.02,h:H});
   Q.mp=mp0;tailLamp(Q,'#d9a9a4');
   both(s=>{wheel(Fx,s*.8,r,.22,'steel');wheel(Bx,s*.8,r,.22,'steel')});SF=null;
@@ -550,11 +557,11 @@ window.V3D=(cv,get)=>{
   const fade=canvasTex(512,512,(c,w)=>{const g=c.createRadialGradient(256,256,0,256,256,256);g.addColorStop(0,'#fff');g.addColorStop(.45,'#aaa');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,w)});fade.colorSpace=T.NoColorSpace;
   const gr=new T.Mesh(new T.CircleGeometry(9,64),new T.MeshStandardMaterial({color:'#2e3339',roughness:1,alphaMap:fade,transparent:true}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;gr.renderOrder=-9;gr.material.depthWrite=false;sc.add(gr);
   /* 車底的接地陰影 */
-  const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:canvasTex(128,128,(c,w)=>{const g=c.createRadialGradient(64,64,8,64,64,62);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.6,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,w)}),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;sh.renderOrder=-8;sc.add(sh);
+  const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:dotTex(128,(x,y)=>[0,0,0,255*grad([[0,.95],[.58,.65],[.97,0],[1,0]],Math.hypot(x,y))[0]]),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;sh.renderOrder=-8;sc.add(sh);
   /* 地面和車身的紅光：慢慢亮、慢慢暗，不跟著一閃一閃，大面積才不會快閃 */
-  const spill=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:canvasTex(128,128,c=>{const g=c.createRadialGradient(64,64,10,64,64,63);g.addColorStop(0,'rgba(255,30,12,1)');g.addColorStop(.5,'rgba(255,30,12,.45)');g.addColorStop(1,'rgba(255,30,12,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));spill.rotation.x=-Math.PI/2;spill.position.y=.004;spill.renderOrder=-7;sc.add(spill);
+  const spill=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:dotTex(128,(x,y)=>[255,30,12,255*grad([[0,1],[.15,1],[.55,.45],[1,0]],Math.hypot(x,y))[0]]),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));spill.rotation.x=-Math.PI/2;spill.position.y=.004;spill.renderOrder=-7;sc.add(spill);
   /* 側邊白光照在兩側地面上 */
-  const poolT=xs=>canvasTex(256,192,(c,w,h)=>{c.globalCompositeOperation='lighter';for(const x of xs){c.save();c.translate(w*(.5+x/10),h*.34);c.scale(1,.94);const g=c.createRadialGradient(0,0,3,0,0,w*.25);g.addColorStop(0,'rgba(226,236,255,.8)');g.addColorStop(.3,'rgba(214,228,255,.46)');g.addColorStop(.65,'rgba(205,222,255,.14)');g.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=g;c.fillRect(-w,-h,2*w,2*h);c.restore()}});
+  const poolT=xs=>dotTex(256,(X,Y)=>{let a=0;for(const x of xs)a+=grad([[0,.8],[.3,.46],[.65,.14],[1,0]],Math.hypot((X*.5-x/10)/.25,(.66-(Y+1)/2)*.75/.235))[0];return[212,226,255,255*Math.min(1,a)]},192);
   const pools=[1,-1].map(q=>{const m=new T.Mesh(new T.PlaneGeometry(10,6.4),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.y=q;m.position.set(0,.006,q*3.45);m.renderOrder=-6;m.visible=false;sc.add(m);return m});let wl=0;
   const cars={};let cur='',info=null,run=false,raf=0,last=0,sp=0,tw=null,base=10,touched=false;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const car=k=>{if(!cars[k]){G=new T.Group();L=[];const i=({amb,duty,fire}[k])();G.visible=false;sc.add(G);cars[k]={g:G,l:L,i}}return cars[k]};
@@ -580,7 +587,7 @@ window.V3D=(cv,get)=>{
     if(tw){tw.t=Math.min(1,tw.t+dt/(calm?.001:.7));const e=1-(1-tw.t)**3;place(tw.a0+tw.da*e,tw.p0+(tw.p-tw.p0)*e,tw.d0+(tw.d-tw.d0)*e);if(tw.t>=1)tw=null}
     else if(!touched&&!calm){const[a,p]=now();const n=a+dt*.18;place(n,p,dist(n,p))}
     oc.update();fitG();const s=get(),n=s.bar.length,half=n/2,any0=s.bar.some(v=>v),fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
-    for(const o of cars[cur].l){const k=o.key,on=!!(k==='O'||k==='I'?s.bar.length===4?(k==='O'?s.bar[0]||s.bar[3]:s.bar[1]||s.bar[2]):any0:k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
+    for(const o of cars[cur].l){const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
       if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?o.pw:0;if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
       if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
         o.s.material.opacity=a;v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.35,z*.1,1);o.st.material.opacity=a*.8}}}
