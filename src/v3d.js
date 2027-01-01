@@ -90,13 +90,16 @@ function wheel(x,z,r,w,truck){
 }
 
 /* ── 燈 ── */
-let glowT;
-const mkGlow=()=>canvasTex(128,128,(c,w)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.75)');g.addColorStop(.35,'rgba(255,255,255,.22)');g.addColorStop(.7,'rgba(255,255,255,.04)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
+/* 光暈：中心白熱，往外才是燈的顏色；GK 是放大倍數，亮的總面積壓在閃光門檻內（見 frame） */
+const GK=4.1,glowC={};
+function glowOf(col,streak){const k=col+(streak?1:0);if(glowC[k])return glowC[k];const q=new T.Color(col),[r,g,b]=[q.r,q.g,q.b].map(v=>Math.round((v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)*255)),mix=(t,a)=>`rgba(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)},${a})`;
+  return glowC[k]=canvasTex(256,256,(c,w)=>{const d=c.createRadialGradient(128,128,0,128,128,128);for(const[p,t,a]of streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.07,1,1],[.13,.62,.96],[.2,.22,.8],[.32,.05,.46],[.5,0,.19],[.74,0,.05],[1,0,0]])d.addColorStop(p,mix(t,a));c.fillStyle=d;c.fillRect(0,0,w,w)})}
 /* key：數字＝跟燈條第幾顆同步；'A'／'B'＝燈條左半／右半；'H' 頭燈、'T' 尾燈、'L'／'R' 方向燈 */
 function lamp(key,mesh,col,off,size,pos,pw=2.4){
   const m=new T.MeshStandardMaterial({color:off,roughness:.25,emissive:col,emissiveIntensity:0});mesh.material=m;mesh.castShadow=false;let s=null;
-  if(size){s=new T.Sprite(new T.SpriteMaterial({map:glowT,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(size);s.position.set(...pos);s.visible=false;G.add(s)}
-  L.push({key,m,s,pw:col===RED?pw*.85:col===AMB?pw*.5:pw*.6,on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
+  const big=typeof key!=='string'||/^[OIPW]/.test(key),sz=size*(key==='W'?1.15:typeof key==='string'&&big?GK*.72:big?GK:1.35);let st=null;const spr=(map)=>{const o=new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));o.visible=false;G.add(o);return o};
+  if(size){s=spr(glowOf(col));s.scale.setScalar(sz);s.position.set(...pos);if(big&&size>=.3){st=spr(glowOf(col,1));st.scale.set(sz*1.9,sz*.13,1)}}
+  L.push({key,m,s,st,sz,pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?1.9:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
 const RED='#ff1408',ROFF='#5d0a0d',AMB='#ff9a10',AOFF='#7a4408',WHT='#fff3dc';
 
 /* 輪拱內側塗黑，看過去不會是紅的隧道 */
@@ -396,7 +399,7 @@ function amb(){
     /* 下半圈是黑的：取同一個罩子的下緣那幾片 */
     {const g=L0.geometry.toNonIndexed(),p=g.attributes.position,v=[];for(let i=0;i<p.count;i+=3){let c=0;for(let k=0;k<3;k++)c+=((p.getX(i+k)-X)*D[0]+(p.getY(i+k)-Y)*D[1])/3;if(c>.062)for(let k=0;k<3;k++)v.push(X+(p.getX(i+k)-X)*1.004,Y+(p.getY(i+k)-Y)*1.004,p.getZ(i+k)*1.002)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));add(toCreasedNormals(q,1),M.black)}
     for(const z of[-.38,0,.38])add(new T.SphereGeometry(.011,10,8),M.chrome,X+.118*D[0]+.088*N[0],Y+.118*D[1]+.088*N[1],z);
-    [.385,.125,-.125,-.385].forEach((z,i)=>{const o=box(.06,.1,.215,M.red,X+N[0]*.06-D[0]*.02,Y+N[1]*.06-D[1]*.02,z,.028);o.rotation.z=rot;lamp(i,o,RED,'#5c0c12',.66,[X+N[0]*.17,Y+N[1]*.17,z],6)});
+    [.385,.125,-.125,-.385].forEach((z,i)=>{const o=box(.06,.1,.215,M.red,X+N[0]*.06-D[0]*.02,Y+N[1]*.06-D[1]*.02,z,.028);o.rotation.z=rot;lamp(i,o,RED,'#5c0c12',.66,[X+N[0]*.17,Y+N[1]*.17,z],2.6)});
     gText('松山媽祖','#c3141b',.15,Z0,Z1,.16,-.06,{sp:.18});gPic(dT,.16,Z0,Z1,.16,.5);gText('八德92','#f0b41c',.1,H1,W1,.79,.33)}
   /* ── 車尾：對開門、斜紋 ── */
   const k=bk(-2.7,.165),K=rearKit(k);
@@ -422,7 +425,7 @@ window.V3D=(cv,get)=>{
   const sc=new T.Scene(),pm=new T.PMREMGenerator(rd);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.62;
   const cam=new T.PerspectiveCamera(32,1,.1,80),oc=new OrbitControls(cam,cv);oc.enablePan=false;oc.enableDamping=true;oc.dampingFactor=.08;oc.minPolarAngle=.25;oc.maxPolarAngle=1.53;oc.rotateSpeed=.8;
   const sun=new T.DirectionalLight('#eaf1ff',1.5);sun.position.set(5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:25});sun.shadow.normalBias=.02;sun.shadow.radius=5;const fill=new T.DirectionalLight('#dfe8ff',.75);fill.position.set(3,5,-8);sc.add(fill);sc.add(sun,new T.HemisphereLight('#b9c8dc','#15181c',.5));
-  glowT=mkGlow();mats();
+  mats();
   const fade=canvasTex(512,512,(c,w)=>{const g=c.createRadialGradient(256,256,0,256,256,256);g.addColorStop(0,'#fff');g.addColorStop(.45,'#aaa');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,w)});fade.colorSpace=T.NoColorSpace;
   const gr=new T.Mesh(new T.CircleGeometry(9,64),new T.MeshStandardMaterial({color:'#2e3339',roughness:1,alphaMap:fade,transparent:true}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
   /* 車底的接地陰影 */
@@ -447,9 +450,11 @@ window.V3D=(cv,get)=>{
     if(tw){tw.t=Math.min(1,tw.t+dt/(calm?.001:.7));const e=1-(1-tw.t)**3;place(tw.a0+tw.da*e,tw.p0+(tw.p-tw.p0)*e,tw.d0+(tw.d-tw.d0)*e);if(tw.t>=1)tw=null}
     else if(!touched&&!calm){const[a,p]=now();const n=a+dt*.18;place(n,p,dist(n,p))}
     oc.update();const s=get(),n=s.bar.length,half=n/2,any0=s.bar.some(v=>v),fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
-    for(const o of cars[cur].l){const k=o.key,on=k==='O'||k==='I'?s.bar.length===4?(k==='O'?s.bar[0]||s.bar[3]:s.bar[1]||s.bar[2]):any0:k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):!!s.bar[k.n?Math.floor(k.i*n/k.n):k];
-      if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?o.pw:0;if(o.s)o.s.visible=on}if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at).normalize(),f=v.dot(o.dir);o.s.material.opacity=Math.max(o.all?.35:0,Math.min(1,f*1.5));v.multiplyScalar(.12).add(o.at)}}
-    sp+=((s.lit?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.2;rd.render(sc,cam)}
+    for(const o of cars[cur].l){const k=o.key,on=!!(k==='O'||k==='I'?s.bar.length===4?(k==='O'?s.bar[0]||s.bar[3]:s.bar[1]||s.bar[2]):any0:k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
+      if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?o.pw:0;if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
+      if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.45:0,Math.min(1,f*1.7)),z=o.sz*Math.min(1,d/base); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
+        o.s.material.opacity=a;v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.9,z*.13,1);o.st.material.opacity=a*.8}}}
+    sp+=((s.lit?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;rd.render(sc,cam)}
   oc.addEventListener('start',()=>{touched=true;tw=null});addEventListener('resize',()=>run&&size());
   return{dbg(p,q,f,w){touched=true;tw=null;oc.enabled=false;oc.update=()=>{};cam.position.set(...p);cam.quaternion.set(...q);cam.fov=f;cam.updateProjectionMatrix()},show,view,size,start(){if(run)return;run=true;last=0;size();raf=requestAnimationFrame(frame)},stop(){run=false;cancelAnimationFrame(raf)},snap(a,p,k=1){touched=true;tw=null;place(a,p,dist(a,p)*k)}}
 };

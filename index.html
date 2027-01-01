@@ -5,7 +5,7 @@
 <meta property="og:title" content="八德出勤模擬器"><meta property="og:description" content="模擬用，非真實派遣・含閃光"><meta property="og:type" content="website"><meta property="og:url" content="https://justin0510.github.io/bade/"><meta property="og:image" content="https://justin0510.github.io/bade/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="八德出勤">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
-<style>html.sir,html.sir body{background:#23272c}
+<style>html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,input *{-webkit-user-select:text;user-select:text}html.sir,html.sir body{background:#23272c}
 /* 加到主畫面時，網頁會延伸到時間列底下：分頁列自己留出那一段並固定在最上面，不會滑進去變模糊 */
 nav{position:sticky;top:0;z-index:5;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -642,7 +642,7 @@ function v3open(s){
   if(!s){bend();v3?.stop();if(v3was&&veh==='fire'){vehicle(v3was);fit()}v3was='';return}
   $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3fix();v3sync();scrollTo(0,0);
   const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,white:v3w,left:v3b('aL'),right:v3b('aR')}));$('v3m').textContent='';v3.size();v3.show(v3k);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
-  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-51';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
+  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-52';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
 /* 方向燈跟箭頭同拍：亮 0.4 秒、暗 0.4 秒 */
 const v3b=i=>{const e=$(i);if(!e.classList.contains('on'))return false;const a=e.getAnimations?.()[0];return((a?.currentTime??performance.now())%800)<400};
 all('#v3 [data-c]').forEach(b=>b.onclick=()=>{buzz(18);if(b.dataset.c!==v3k){v3was='';v3car(b.dataset.c)}});
@@ -714,7 +714,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270102-51';
+(()=>{const VER='20270102-52';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
