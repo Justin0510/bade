@@ -283,7 +283,7 @@ let ho;function hornWave(){if(!ho)return;const[c,q]=HORN;ho.setPeriodicWave(ctx.
 function build(){
   ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();if(osc)return;
   const wave=h=>{const a=new Float32Array(h.length);return ctx.createPeriodicWave(a,Float32Array.from(h))};
-  mg=ctx.createGain();og=ctx.createGain();hg=ctx.createGain();og.gain.value=hg.gain.value=0;
+  mg=ctx.createGain();og=ctx.createGain();hg=ctx.createGain();og.gain.value=hg.gain.value=0;mg.gain.value=vt(); /* 總音量一開始就要是旋鈕的值，不然第一次通電會從 100% 掉下來、叭一聲 */
   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=5200;
   W1=wave([0,.45,.05,1,0,.08,0,.12]);
   osc=ctx.createOscillator();osc.setPeriodicWave(wave([0,1,.05,.3,.02,.18,0,.1]));osc.frequency.value=700;osc.connect(og);og.connect(f);
@@ -295,8 +295,13 @@ function build(){
 }
 /* 音量旋鈕：一格 10%，從左下轉到右下共 270 度；數值存在隱藏的 #vol */
 const volShow=()=>{const v=+$('vol').value;$('vol-o').textContent=v+'%';$('vp').setAttribute('style',`transform:rotate(${v*2.7-135}deg)`);all('#vt path').forEach((e,i)=>e.classList.toggle('o',v>0&&i*10<=v));$('vk').setAttribute('aria-valuenow',v)};
-const vol=()=>{if(mg)mg.gain.setTargetAtTime(($('vol').value/100)**2*.8,ctx.currentTime,.02)};
-const lvl=(g,v)=>{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(v,ctx.currentTime,.004)};
+let duck=false;const vt=()=>duck?0:($('vol').value/100)**2*.8;
+const vol=()=>{if(mg)lvl(mg,vt())};
+/* 音量淡入淡出：自己記住現在的值，從那個值走直線過去，不靠瀏覽器猜起點，也不會有喀一聲 */
+const lvl=(g,v,d=.015)=>{const t=ctx.currentTime,z=g.z||{a:g.gain.value,b:g.gain.value,s:0,e:0};let f=z.b,T=Math.max(t+.004,z.e+.0005);
+  if(z.s>t){g.gain.cancelScheduledValues(z.s);f=z.a;T=z.s}
+  if(f===v){g.z={a:v,b:v,s:0,e:z.s>t?z.s:z.e};return}
+  g.gain.setValueAtTime(f,T);g.gain.linearRampToValueAtTime(v,T+d);g.z={a:f,b:v,s:T,e:T+d}};
 /* 每段：頻率、秒數、是否滑音 */
 const HT=1.2; /* 高低音每段長度的倍數，1 是錄影原速 */
 /* 長鳴音：照無線遙控警報器錄影量的曲線，每點是 [秒, 頻率]。上去先快後慢、在高點撐住，下來平穩滑低，一輪 5 秒 */
@@ -323,7 +328,7 @@ let plan=[],que=[],hold=null;
 /* 喇叭按著時先暫停：記下現在的音和還沒響完的段落，放開從同一點接下去 */
 const pause=()=>{const t=ctx.currentTime;return{f:cur(),rest:plan.filter(z=>z[2]>t+.001).map(([a,,b,q,s])=>[q,b-Math.max(a,t),s])}};
 const cur=()=>{const t=ctx.currentTime;let f=450;for(const[a,p,b,q,s]of plan){if(t<a)break;f=t>=b?q:s?p*(q/p)**((t-a)/(b-a)):q}return f};
-function hush(){clearInterval(loop);clearTimeout(back);if(osc){osc.frequency.cancelScheduledValues(0);lo.frequency.cancelScheduledValues(0);lvl(og,0);lvl(hg,0);lvl(lg,0)}}
+function hush(){clearInterval(loop);clearTimeout(back);if(osc){const f=cur(),t=ctx.currentTime;for(const[P,m]of[[osc.frequency,1],[lo.frequency,.25]]){P.cancelScheduledValues(0);P.setValueAtTime(f*m,t)}lvl(og,0);lvl(hg,0);lvl(lg,0)}}
 const low=()=>is($('lm')),mix=()=>{lvl(og,low()?.16:.5);lvl(lg,low()?.62:0)};
 function resume(j=0,h0=null){
   hush();const T=TONE[POS[pos][0]];if(!pw||!T)return;
@@ -379,7 +384,7 @@ function beep(k,b){
   if(bp?.auto)bend(); /* 換成另一種；同一顆再按就從頭響 */
   if(held)return;stop();build();ctx.resume();
   const h0=pw&&TONE[POS[pos][0]]?pause():null;if(h0&&back)gen=TONE[POS[pos][0]](POS[pos][0]==='wail'?890:0);
-  hush();back=0;held='rm';const t=ctx.currentTime+.01,g=ctx.createGain(),os=[];g.connect(ctx.destination);
+  hush();back=0;held='rm';const t=ctx.currentTime+.01,g=ctx.createGain(),os=[];g.gain.value=0;g.connect(ctx.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);
   const tone=(f,v,w)=>{const o=ctx.createOscillator(),a=ctx.createGain();if(w)o.setPeriodicWave(w);o.frequency.setValueAtTime(f,t);a.gain.value=v;o.connect(a);a.connect(g);o.start(t);os.push(o);return o.frequency};
   if(k==='chirp')for(const[f,v]of[[669,.55],[726,.28],[781,1],[949,.22],[1004,.95],[1116,.88],[1228,.38],[1339,.16]])tone(f,v*.12);
@@ -642,7 +647,7 @@ function v3open(s){
   if(!s){bend();v3?.stop();if(v3was&&veh==='fire'){vehicle(v3was);fit()}v3was='';return}
   $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3fix();v3sync();scrollTo(0,0);
   const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,white:v3w,left:v3b('aL'),right:v3b('aR')}));$('v3m').textContent='';v3.size();v3.show(v3k);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
-  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-58';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
+  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-59';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
 /* 方向燈跟箭頭同拍：亮 0.4 秒、暗 0.4 秒 */
 const v3b=i=>{const e=$(i);if(!e.classList.contains('on'))return false;const a=e.getAnimations?.()[0];return((a?.currentTime??performance.now())%800)<400};
 all('#v3 [data-c]').forEach(b=>b.onclick=()=>{buzz(18);if(b.dataset.c!==v3k){v3was='';v3car(b.dataset.c)}});
@@ -661,7 +666,11 @@ addEventListener('resize',()=>{if(v3on()){$('v3').style.top=document.querySelect
 function route(){const k=location.hash,sir=document.documentElement.classList.contains('sir');if(k==='#3d'){ropen(false);if(!sir)tab(true);return v3open(true)}
   const was=v3on();v3open(false);if(!(was&&k!=='#broadcast'))tab(k!=='#broadcast')}
 addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&pw)off()});
+/* 滑掉、切到別的程式：先淡出，再把音訊整個停住，離開和回來都不會多一聲。廣播正在播就不停 */
+const quiet=()=>{if(pw)off();if(ctx&&!on)setTimeout(()=>{if(document.hidden&&!pw&&!on)ctx.suspend().catch(()=>{})},60)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});addEventListener('pagehide',()=>{if(pw)off()});
+/* 手機開始往上滑的瞬間先靜音，才不會叫到一半被系統切斷；回來或再碰畫面就恢復 */
+if(matchMedia('(pointer:coarse)').matches){const q=v=>{if(duck!==v){duck=v;vol()}};addEventListener('blur',()=>q(true));addEventListener('focus',()=>q(false));for(const n of['pointerdown','keydown'])addEventListener(n,()=>q(false),true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)q(false)})}
 tab(location.hash!=='#broadcast');if(location.hash==='#3d')route();
 
 /* 開場兩顆鈕：開始／操作介紹 */
@@ -716,7 +725,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270102-58';
+(()=>{const VER='20270102-59';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
