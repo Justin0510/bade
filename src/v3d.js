@@ -99,17 +99,17 @@ function wheel(x,z,r,w,truck){
 /* 光暈：中心白熱，往外才是燈的顏色；GK 是放大倍數，亮的總面積壓在閃光門檻內（見 frame） */
 const grad=(S,v)=>{if(v>=1)return S.at(-1).slice(1);let k=1;while(k<S.length-1&&S[k][0]<v)k++;const a=S[k-1],b=S[k],t=(v-a[0])/(b[0]-a[0]);return a.slice(1).map((q,i)=>q+(b[i+1]-q)*t)};
 const dotTex=(n,f,m=n)=>{const d=new Uint8Array(n*m*4);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const c=f((i+.5)/n*2-1,(j+.5)/m*2-1);for(let q=0;q<4;q++)d[(j*n+i)*4+q]=Math.round(Math.max(0,Math.min(255,c[q])))}const t=new T.DataTexture(d,n,m);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
-const GK=2.1,glowC={};
+const GK=2.45,glowC={};
 function glowOf(col,streak){const k=col+(streak?1:0);if(glowC[k])return glowC[k];const q=new T.Color(col),[r,g,b]=[q.r,q.g,q.b].map(v=>Math.round((v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)*255)),mix=(t,a)=>`rgba(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)},${a})`;
-  const st=streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.12,1,1],[.2,.6,1],[.3,.16,.86],[.42,.03,.46],[.58,0,.17],[.78,0,.04],[1,0,0]];
+  const st=streak?[[0,.4,1],[.1,.2,.85],[.35,.05,.4],[.7,0,.1],[1,0,0]]:[[0,.5,1],[.07,.3,1],[.15,.1,1],[.26,.02,.95],[.4,0,.6],[.56,0,.26],[.76,0,.07],[1,0,0]];
   return glowC[k]=dotTex(128,(x,y)=>{const[t,a]=grad(st,Math.hypot(x,y));return[r+(255-r)*t,g+(255-g)*t,b+(255-b)*t,a*255]})}
 /* key：數字＝跟燈條第幾顆同步；'A'／'B'＝燈條左半／右半；'H' 頭燈、'T' 尾燈、'L'／'R' 方向燈 */
 function lamp(key,mesh,col,off,size,pos,pw=2.4){
   const m=new T.MeshStandardMaterial({color:off,roughness:.25,emissive:col,emissiveIntensity:0});mesh.material=m;mesh.castShadow=false;let s=null;
   const big=typeof key!=='string'||/^[OIPW]/.test(key),sz=size*(key==='W'?1.15:typeof key==='string'&&big?GK*.72:big?GK:1.35);let st=null;const spr=(map)=>{const o=new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));o.visible=false;G.add(o);return o};
   if(size){s=spr(glowOf(col));s.scale.setScalar(sz);s.position.set(...pos);if(big&&size>=.3){st=spr(glowOf(col,1));st.scale.set(sz*1.35,sz*.1,1)}}
-  L.push({key,m,s,st,sz,big:big&&key!=='W',pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?3.4:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
-const RED='#ff1408',ROFF='#5d0a0d',AMB='#ff9a10',AOFF='#7a4408',WHT='#fff3dc';
+  const rd=big&&key!=='W'&&(col===RED||col==='#ff3a22');if(rd)m.toneMapped=false;L.push({key,m,rd,c0:m.color.clone(),s,st,sz,big:big&&key!=='W',pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?3.4:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
+const RON=new T.Color('#5a0400'),RED='#ff1408',ROFF='#5d0a0d',AMB='#ff9a10',AOFF='#7a4408',WHT='#fff3dc';
 
 /* 輪拱內側塗黑，看過去不會是紅的隧道 */
 const well=(x,r,y0,hw)=>box(r*2-.01,r-.01,hw*2-.62,M.dark,x,y0+r/2,0,0);
@@ -526,8 +526,8 @@ function amb(){
     one(el(1,0,ys,-9,9),mD,M.glossK,{d0:0,r:0,g:.02});one(el(1,ys-.004,ys+.003,-9,9),mD,M.chrome,{d0:.0012,r:0,g:.02});
     /* 罩子平常是暗紅色；亮的時候是裡面的長方形燈組最亮，罩子只微微透紅 */
     [[.22,9],[0,.22],[-.22,0],[-9,-.22]].forEach(([a,b],i)=>{const o=one(el(1,ys+.003,9,a,b),mD,M.red,{d0:0,r:0,g:.018}),zc=[.33,.11,-.11,-.33][i],[p,n]=mD(zc,2.172);
-      lamp(i,o,RED,'#720911');let q=L.at(-1);q.pw=.5;q.m.roughness=.07;q.m.envMapIntensity=1.4;
-      const k0=.096,e=.006*(i===0||i===3?1:0);one([[zc-k0,2.137],[zc+k0,2.137],[zc+k0,2.205-e],[zc-k0,2.205-e]],mD,M.red,{d0:.0009,r:.01,g:.018});lamp(i,G.children.at(-1),'#ff3a22','#7d0c14',.5,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc],4.5);q=L.at(-1);q.m.roughness=.07});
+      lamp(i,o,RED,'#720911');let q=L.at(-1);q.rd=false;q.pw=.5;q.m.roughness=.07;q.m.envMapIntensity=1.4;
+      const k0=.096,e=.006*(i===0||i===3?1:0);one([[zc-k0,2.137],[zc+k0,2.137],[zc+k0,2.205-e],[zc-k0,2.205-e]],mD,M.red,{d0:.0009,r:.01,g:.018});lamp(i,G.children.at(-1),'#ff2a14','#7d0c14',.5,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc],4.5);q=L.at(-1);q.rd=true;q.m.toneMapped=false;q.m.roughness=.07});
     for(const z of[-.32,0,.32])one(disc2(z,2.107,.0075,16),mD,M.chrome,{d0:.001,d:.004,b:.002,r:0,g:.02});
     const wt=(t,c2,h,z,y,o)=>{const[m,k]=decalM(t,c2,o);stick(m,h*k*1.38,h,z,y,mW,-1)};wt('松山媽祖','#c3141b',.112,-.105,1.985,{sp:.18});stick(picM(dT),.185,.134,.47,1.985,mW,-1);wt('八德91','#f0b41c',.082,.42,1.792)}
   /* ── 車尾：對開門 ── */
@@ -576,7 +576,7 @@ window.V3D=(cv,get)=>{
   function show(k){const c=car(k);if(cur)cars[cur].g.visible=false;cur=k;c.g.visible=true;info=c.i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}wl=0;sh.scale.set(info.R*2.25,{amb:2.5,duty:2.5,fire:2.9}[k],1);sh.position.x=info.cx;spill.scale.set(info.R*3.1,6.2,1);spill.position.x=info.cx;rd.shadowMap.needsUpdate=true;tw=null;limit();const[a,p]=V.q;place(a,p,dist(a,p));oc.update();gg=1;for(let i=0;i<12;i++)fitG()}
   /* 閃光門檻：WCAG 2.3.1 是同時閃的面積不超過 21824 平方 px。估的時候當作所有警示燈同時亮，
      gg 是光暈倍率，平常是 1，快超過 LIM 才縮；TAU 是多淡的紅還算閃光，照截圖實際量出來校準 */
-  const LIM=21824*.97,TAU=.2,CELL=7;let gg=1,fld=new Float32Array(0);const pv=new T.Vector3(),PR=(()=>{const a=[[0,1],[.12,1],[.2,1],[.3,.86],[.42,.46],[.58,.17],[.78,.04],[1,0]],o=[];for(let i=0;i<=64;i++){const r=Math.sqrt(i/64);let k=1;while(k<a.length-1&&a[k][0]<r)k++;const[p,q]=[a[k-1],a[k]];o.push(p[1]+(q[1]-p[1])*Math.min(1,(r-p[0])/(q[0]-p[0])))}return o})();
+  const LIM=21824*.97,TAU=.2,CELL=7;let gg=1,fld=new Float32Array(0);const pv=new T.Vector3(),PR=(()=>{const a=[[0,1],[.07,1],[.15,1],[.26,.95],[.4,.6],[.56,.26],[.76,.07],[1,0]],o=[];for(let i=0;i<=64;i++){const r=Math.sqrt(i/64);let k=1;while(k<a.length-1&&a[k][0]<r)k++;const[p,q]=[a[k-1],a[k]];o.push(p[1]+(q[1]-p[1])*Math.min(1,(r-p[0])/(q[0]-p[0])))}return o})();
   function lit(){const w=cv.clientWidth,hh=cv.clientHeight,nx=Math.ceil(w/CELL),ny=Math.ceil(hh/CELL),K=hh/(2*Math.tan(cam.fov*Math.PI/360));if(fld.length<nx*ny)fld=new Float32Array(nx*ny);fld.fill(0);cam.updateMatrixWorld();
     for(const o of cars[cur].l){if(!o.big||!o.s)continue;pv.copy(cam.position).sub(o.at);const d=pv.length(),f=pv.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7));if(a<.02)continue;
       const q=.1+o.sz*.28,r=o.sz*gg/2*K/(d-q);pv.copy(o.at).project(cam);const x=(pv.x+1)*w/2,y=(1-pv.y)*hh/2,i0=Math.max(0,Math.floor((x-r)/CELL)),i1=Math.min(nx-1,Math.floor((x+r)/CELL)),j0=Math.max(0,Math.floor((y-r)/CELL)),j1=Math.min(ny-1,Math.floor((y+r)/CELL)),ir=64/(r*r);
@@ -588,7 +588,7 @@ window.V3D=(cv,get)=>{
     else if(!touched&&!calm){const[a,p]=now();const n=a+dt*.18;place(n,p,dist(n,p))}
     oc.update();fitG();const s=get(),n=s.bar.length,half=n/2,any0=s.bar.some(v=>v),fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
     for(const o of cars[cur].l){const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
-      if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?o.pw:0;if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
+      if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?(o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
       if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
         o.s.material.opacity=a;v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.35,z*.1,1);o.st.material.opacity=a*.8}}}
     sp+=((s.lit?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;rd.render(sc,cam)}
