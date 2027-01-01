@@ -565,7 +565,7 @@ window.V3D=(cv,get,done)=>{
   const[uT,uR]=inkTex('unit','#ffffff'),[tT,tR]=inkTex('tfd','#ffffff'),eT=birdT('#ffffff');
   const st=makeStation(sign=>{const w=2.35,g=['#f0c874','#d9a53a'];
     sign(eT,.86*266/220,.86,FX+.06,3.72,-8.86,Math.PI/2,['#e8c070','#dba636']);sign(tT,w,w/tR,FX+.06,2.98,-8.86,Math.PI/2,g);sign(uT,w,w/uR,FX+.06,2.6,-8.86,Math.PI/2,g);
-    const W=5.2;sign(eT,1.1*266/220,1.1,FX-3.9,3.42,-11.02,Math.PI,['#a07c42','#dba636']);sign(tT,W,W/tR,FX-3.9,2.5,-11.02,Math.PI,g)});sc.add(st.g);
+    const W=4.3;sign(eT,.9*266/220,.9,FX-3.9,3.55,-11.02,Math.PI,['#a07c42','#dba636']);sign(tT,W,W/tR,FX-3.9,2.82,-11.02,Math.PI,g);sign(uT,W,W/uR,FX-3.9,2.28,-11.02,Math.PI,g)});sc.add(st.g);
   const gr=new T.Mesh(new T.PlaneGeometry(21,17),new T.ShadowMaterial({opacity:.42,depthWrite:false}));gr.rotation.x=-Math.PI/2;gr.position.set(-2,.002,0);gr.receiveShadow=true;gr.renderOrder=-9;gr.layers.set(1);sc.add(gr);
   /* 濕地倒影：把鏡像的畫面先畫到一張小圖，再依水窪深淺疊到地上；閃燈的光暈不畫進倒影 */
   const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),vc=new T.PerspectiveCamera(),tm=new T.Matrix4();
