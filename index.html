@@ -394,7 +394,7 @@ const tog=(b,v)=>b.setAttribute('aria-pressed',v),is=b=>b.getAttribute('aria-pre
 /* 流動：從一頭進、另一頭出，全暗一下才重來，不會頭尾同時亮 */
 const flow=(n,left)=>Array.from({length:n+2},(_,k)=>[k-1,k].filter(i=>i>=0&&i<n&&k<=n).map(i=>left?n-1-i:i));
 /* 每台車旋鈕由左到右放哪些閃法（數字是 LM 的編號） */
-const ORD={amb:[0,1,2,3,4],fire:[0,1,2,3,5,4],neo:[0,1,2,3,6,5,4],pol:[0,1,2,3,7,8,5,4]},LAS={8:[-118,-84,-51,-18,18,51,84,118],5:[-96,-48,0,48,96],6:[-108,-65,-22,22,65,108],7:[-114,-76,-38,0,38,76,114]};
+const ORD={amb:[0,1,2,3,4],fire:[0,1,2,3,5,4],neo:[0,1,2,3,6,5,4],pol:[0,1,2,3,7,8,6,5,4]},LAS={9:[-122,-92,-62,-31,0,31,62,92,122],5:[-96,-48,0,48,96],6:[-108,-65,-22,22,65,108],7:[-114,-76,-38,0,38,76,114]};
 const SYNC=[220,140,220,680]; /* 雙邊齊閃：兩閃後休息，一秒不超過三閃 */
 const LM=[['◄◄','向左流',140,flow(6,true)],['◄►','左右交替',170,[[0,1,2],[],[0,1,2],[],[3,4,5],[],[3,4,5],[]]],['◄►','中間往外流',200,[[2,3],[1,4],[0,5],[]]],['►◄','內外交替',[170,40],[[0,1,4,5],[],[0,1,4,5],[],[2,3],[],[2,3],[]]],['►►','向右流',140,flow(6)],['◄►','雙邊齊閃',SYNC,[[0,1,2,3,4,5],[],[0,1,2,3,4,5],[]]],['◆◆','綜合',0,[]],['●●','紅藍巡航',0,[]],['◄◆►','黃燈引導',0,[]]],LA=[-96,-48,0,48,96];
 let lm=3,lt=0,ls=0;
@@ -451,11 +451,12 @@ const BF={amb:{1:[[0,1],[2,3]],3:[[0,3],[1,2]]},
   neo:{1:[[0,1,2,3,4,5],[6,7,8,9,10,11]],3:[[0,1,2,3,4,7,8,9,10,11],[5,6]],5:[[0,1,2,3,4,5,6,7,8,9,10,11],[]]}};
 BF.pol=BF.neo; /* 警車一樣是十二組燈 */
 /* 消防車、警車和新式的燈面積大，只有手機寬度才在閃光門檻內；大螢幕維持原本每邊兩閃 */
-/* 雙黃燈開著時，警示燈跳到「中間往外流」，關掉回到原本的閃法；中途自己轉旋鈕就以旋鈕為準 */
+/* 雙黃燈開著時，警車跳到「黃燈引導」，其他車跳到「中間往外流」，關掉回到原本的閃法；中途自己轉旋鈕就以旋鈕為準 */
 let pre=null;
+const HZ=()=>veh==='pol'?8:2;
 function hazard(on){
-  if(on){if(pre!==null)return;pre=lm;lm=2}
-  else{if(pre===null)return;if(lm===2)lm=pre;pre=null}
+  if(on){if(pre!==null)return;pre=lm;lm=HZ()}
+  else{if(pre===null)return;if(lm===HZ())lm=pre;pre=null}
   light();
 }
 const burst=()=>BF[veh][lm]&&(veh==='amb'||innerWidth<445)&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -481,6 +482,8 @@ const COMBO=(()=>{
   put(7,110,110,[hr,hl]);                       /* 左右輪流單閃 */
   q.push([420,[]]);return q;
 })();
+/* 警車的綜合：上面那串播完不停，接紅藍巡航兩輪、黃燈引導三輪；第三欄是要開的樣式 */
+const COMBOP=[...COMBO.slice(0,-1),[300,[]],[2800,R(0,11),'cz'],[300,[]],...[0,1,2].flatMap(()=>LM12[8][1].map((f,i)=>[LM12[8][0][i%2],f,'ym'])),[420,[]]];
 const paint=f=>LP.forEach((e,i)=>e.classList.toggle('l',f.includes(i)));
 function light(){
   clearInterval(lt);cancelAnimationFrame(br);ls=0;$('bar').classList.toggle('lit',barOn());const m=LM[lm],M=lm;$('lk').style.transform=`rotate(${LA[ORD[veh].indexOf(lm)]}deg)`;lit('lk',barOn()?ORD[veh].indexOf(lm):-1);$('con').classList.toggle('glow',pw||barOn());all('#ld button').forEach((b,i)=>tog(b,i===lm));
@@ -488,12 +491,12 @@ function light(){
   $('bar').classList.toggle('bs',!!burst());$('bar').classList.toggle('cz',M===7);$('bar').classList.toggle('ym',M===8);
   if(burst()){
     let t0=0,o=null;const go=t=>{t0=t0||t;const f=BURST[Math.floor((t-t0)*(LP.length>11?.015:.03)+.25)%18];if(f!==o){o=f;paint(f<0?[]:BF[veh][lm][f])}br=requestAnimationFrame(go)};return br=requestAnimationFrame(go)}
-  if(M===6){const q=COMBO;paint(q[0][1]);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const go=()=>{lt=setTimeout(()=>{paint(q[++ls%q.length][1]);go()},q[ls%q.length][0])};return go()}
+  if(M===6){const q=veh==='pol'?COMBOP:COMBO,B=$('bar').classList;paint(q[0][1]);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const go=()=>{lt=setTimeout(()=>{const e=q[++ls%q.length];B.toggle('cz',e[2]==='cz');B.toggle('ym',e[2]==='ym');paint(e[1]);go()},q[ls%q.length][0])};return go()}
   const[ms,fr]=LP.length>11?LM12[M]:veh==='amb'?LM4[M]:[m[2],m[3]];paint(fr[0]);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const go=()=>{lt=setTimeout(()=>{paint(fr[++ls%fr.length]);go()},ms.length?ms[ls%ms.length]:ms)};go()}
 }
 all('#ld button').forEach((b,i)=>b.onclick=()=>{lm=i;pre=null;light()});
-/* 救護車五段；消防車多「雙邊齊閃」；新式再多「綜合」 */
+/* 救護車五段；消防車多「雙邊齊閃」；新式再多「綜合」；警車多「綜合」「紅藍巡航」「黃燈引導」 */
 
 function lightDial(){
   const o=ORD[veh],n=o.length;LA.splice(0,LA.length,...LAS[n]);if(!o.includes(lm))lm=3;
@@ -643,7 +646,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270101-37';
+(()=>{const VER='20270101-38';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
