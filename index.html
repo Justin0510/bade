@@ -628,12 +628,12 @@ for(const k of['pow','lb','lm','tl','tb','tr'])$(k).addEventListener('click',()=
 if(!navigator.vibrate)[...all('#dial button,#ld button'),...all('#rm button:not([data-r=chirp])'),...['rb','pow','lb','lm','tl','tb','tr','vF','vA','vN','vP'].map($)].forEach(native);
 for(const k of['horn','sir'])$(k).addEventListener('pointerdown',()=>buzz(30));
 /* ── 3D 車輛：蓋在警報器上面的一頁，燈直接跟著主畫面的燈條閃；模型檔打開這頁才下載 ── */
-let v3=null,v3was='',v3w=false,v3k='fire',v3day=false,v3o=''; /* v3o：開出來的是哪台，空的＝三台都在車庫；v3k：3D 正在看哪台；勤務車的燈條跟消防車同款，警報器那頁用消防 */
+let v3=null,v3was='',v3w=false,v3k='fire',v3day=false,v3o='',v3a=false; /* v3a：全部亮燈；v3o：開出來的是哪台，空的＝三台都在車庫；v3k：3D 正在看哪台；勤務車的燈條跟消防車同款，警報器那頁用消防 */
 const v3on=()=>!$('v3').hidden;
 const v3sir=()=>pw&&!!TONE[POS[pos][0]],v3p=()=>v3k==='amb'?4:3; /* 這頁的警笛聲固定：消防車、勤務車長鳴音，救護車高低音 */
 function v3sync(){const m=rmode(),v=+$('vol').value,c=document.querySelector('#v3 [data-a=wh]'),tx=(e,t)=>{if(e.textContent!==t)e.textContent=t};
   all('#v3 .ac [data-a]').forEach(b=>tog(b,b.dataset.a==='tb'?is($('tb')):b===c?v3w&&v3o!=='duty':b.dataset.a===m));all('#v3 [data-c]').forEach(b=>tog(b,b.dataset.c===v3o));tx($('v3t'),v3o?'拖曳旋轉・再點一次車名開回車庫':'選一台車，它會開出來');
-  tog($('v3all'),!v3o&&barOn());c.disabled=v3o==='duty';tx(c.querySelector('small'),v3o==='duty'?'這台沒有':'照明');
+  tog($('v3all'),v3a&&!v3o&&barOn());c.disabled=v3o==='duty';tx(c.querySelector('small'),v3o==='duty'?'這台沒有':'照明');
   tx($('v3v'),(v3sir()||held==='sir')&&!v?'先把音量轉大':'音量 '+v+'%')}
 /* l＝警示燈、s＝警笛，要變成什麼樣；兩個都關就斷電 */
 function v3do(l,s){
@@ -643,19 +643,19 @@ function v3do(l,s){
 const v3fix=()=>{if(v3sir()&&pos!==v3p())v3do(barOn(),true)};
 /* 點到的車開出來，原本在外面的倒車回去；再點同一台就開回車庫（燈和警笛一起關） */
 function v3car(k){if(v3o===k){v3o='';if(pw)v3do(false,false);if(is($('tb')))turn('tb');v3w=false;v3?.show('');return v3sync()}
-  v3o=v3k=k;vehicle(k==='amb'?'amb':'fire');fit();v3fix();v3?.show(k);v3sync()}
+  v3a=false;v3o=v3k=k;vehicle(k==='amb'?'amb':'fire');fit();v3fix();v3?.show(k);v3sync()}
 function v3open(s){
   if(s===v3on())return;$('v3').hidden=!s;tog($('t3'),s);tog($('tS'),!s);
   if(!s){bend();v3?.stop();if(v3was&&veh==='fire'){vehicle(v3was);fit()}v3was='';return}
-  $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3o='';v3fix();v3sync();scrollTo(0,0);
+  $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3o='';v3a=false;v3fix();v3sync();scrollTo(0,0);
   const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,white:v3w,left:v3b('aL'),right:v3b('aR')}),()=>{$('v3m').textContent='';$('v3c').classList.add('ok')});v3.size();v3.day(v3day);v3.show(v3o,1);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
-  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-64';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
+  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-65';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
 /* 方向燈跟箭頭同拍：亮 0.4 秒、暗 0.4 秒 */
 const v3b=i=>{const e=$(i);if(!e.classList.contains('on'))return false;const a=e.getAnimations?.()[0];return((a?.currentTime??performance.now())%800)<400};
 $('v3dn').onclick=()=>{buzz(18);v3day=!v3day;$('v3dn').textContent=v3day?'切換夜間':'切換白天';v3?.day(v3day)};
 all('#v3 [data-c]').forEach(b=>b.onclick=()=>{buzz(18);v3was='';v3car(b.dataset.c)});
 /* 全部亮燈：在外面的先開回來，三台在車庫裡一起亮警示燈和車頭尾燈 */
-$('v3all').onclick=()=>{buzz(18);const on=!v3o&&barOn();if(v3o){v3o='';v3w=false;v3?.show('')}if(!on){pre=null;lm=3;light()}/* 全部車一律內外交替，旋鈕也跟著轉過去 */v3do(!on,false);v3sync()};
+$('v3all').onclick=()=>{buzz(18);v3a=!(v3a&&!v3o&&barOn());v3o='';v3w=false;if(v3a){pre=null;lm=3;light()}/* 一律內外交替，旋鈕也跟著轉過去 */v3do(v3a,false);v3?.show(v3a?'*':'');v3sync()};
 all('#v3 [data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a,m=rmode();buzz(18);if(k==='tb')turn('tb');else if(k==='wh')v3w=!v3w;else if(k[0]==='v')document.querySelector(`[data-r=${k}]`).onclick();else if(m===k)v3do(false,false);else v3do(true,k==='duty');v3sync()});
 /* 喇叭、警笛都是按住才響 */
 {const hold=(b,a,z)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}buzz(28);a()});for(const n of['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,z);
@@ -740,7 +740,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270102-64';
+(()=>{const VER='20270102-65';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
