@@ -63,7 +63,7 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 @media(min-width:800px){.rk{position:static;grid-column:1;justify-self:center}.vk{position:static;grid-column:3;justify-self:center;align-self:end}}#lb svg{display:block;width:60px;height:76px;filter:drop-shadow(0 2px 3px #0008)}#lb .r1,#lb[aria-pressed=true] .r0{display:none}#lb[aria-pressed=true] .r1{display:inline}#con.glow #lb .bk{opacity:.5}#lb .bk{opacity:0}
 #con #ng[aria-pressed=true]{background:#e8e8e8;color:#1b1b1b}
 .veh{display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding:3px;border-radius:11px;background:#121417;margin-left:auto}#con .veh button{min-height:38px;padding:0 8px;border:0;border-radius:8px;background:none;font-size:15px;color:#c4c8cd;white-space:nowrap}#con .veh [aria-pressed=true]{background:#e9edf0;color:#1b1b1b}
-.pl .ln2{fill:#4a1216}#bar.ym .pl:not(.cn) .ln2{fill:#33260c}#bar.ym .pl:not(.cn) .l2{fill:#6a5220}#bar.ym .pl.l:not(.cn) .ln2{fill:#ff9c0c}#bar.ym .pl.l:not(.cn) .l2{fill:#fff6cf}#bar.ym .pl:not(.cn) .rf:nth-last-child(2){fill:url(#gyw)}#bar.ym .pl:not(.cn) .rf:last-child{fill:url(#gy)}#bar.ym .pl:not(.cn) .rf:nth-last-child(3){fill:url(#hoa)}
+.pl .ln2{fill:#4a1216}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md) .ln2{fill:#33260c}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md) .l2{fill:#6a5220}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md).l .ln2{fill:#ff9c0c}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md).l .l2{fill:#fff6cf}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md) .rf:nth-last-child(2){fill:url(#gyw)}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md) .rf:last-child{fill:url(#gy)}:is(#bar.ym .pl:not(.cn),#bar.y3 .pl.md) .rf:nth-last-child(3){fill:url(#hoa)}
 #bar.cz .l .rf{opacity:.4}#bar.cz .l.sd .rf{animation:cz 1.4s ease-in-out infinite}#bar.cz .l.bl.sd .rf{animation-delay:-.7s}@keyframes cz{0%,100%{opacity:.25}50%{opacity:1}}@media(prefers-reduced-motion:reduce){#bar.cz .l.sd .rf{animation:none}}
 .pl .l2{fill:#8c3a3e}.pl.bl .ln2{fill:#101f52}.pl.bl .l2{fill:#3b56a0}#bar .bl.l .ln2{fill:#1f58ff}#bar .bl.l .l2{fill:#eaf3ff}.ln2{fill:#737d84}.l2{fill:#a9b3b9}:is(#bar,#sb) .l .ln2{fill:#ff3218}:is(#bar,#sb) .l .l2{fill:#fffbd8}#bar.wh .wm.l .ln2{fill:#dbe7f6}#bar.wh .wm.l .l2{fill:#fff}#bar.wh .wm.l .rf:last-child{fill:url(#gww)}:is(#bar,#sb) .hx .ln{fill:#5a0d18;opacity:.35}:is(#bar,#sb) .hx.l .ln{fill:#ffee88;opacity:1}:is(#bar,#sb) .hx .ld{fill:#fffee6}
 .tt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}#con .tt .tn{min-height:50px;padding:0 4px}
@@ -419,7 +419,7 @@ const NEW=()=>Array.from({length:12},(_,k)=>{const x=k<6?28+k*52:426+(k-6)*52,w=
   return`<g class="lp n${[2,5,6,9].includes(k)?' wm':''}"><rect class="ln2" x="${x}" y="32" width="${w}" height="30" rx="3"/>${[0,1,2].map(i=>`<rect class="l2" x="${x+3.5+i*15}" y="37" width="13" height="20" rx="5"/>`).join('')}<ellipse class="rf" cx="${x+w/2}" cy="47" rx="34" ry="21" fill="url(#hoa)"/><ellipse class="rf" cx="${x+w/2}" cy="47" rx="125" ry="120" fill="url(#glw)" fill-opacity=".38" style="mix-blend-mode:screen"/><ellipse class="rf" cx="${x+w/2}" cy="47" rx="66" ry="72" fill="url(#gl)" style="mix-blend-mode:screen"/></g>`}).join('')+'<path d="M34 34H336M424 34H726" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M350 12Q354 4 364 4H396Q406 4 410 12L420 26V70H340V26Z" fill="#26292d"/><path d="M350 12Q354 4 364 4H396Q406 4 410 12L413 17H347Z" fill="#4b5056"/><rect x="354" y="34" width="52" height="22" rx="4" fill="#15171a"/>';
 /* 警車：左紅右藍，每邊六組 LED，沒亮時燈罩是暗紅、暗藍 */
 const POL=()=>Array.from({length:12},(_,k)=>{const b=k>5,x=b?424+(k-6)*52:28+k*52,w=49,c=x+w/2;
-  return`<g class="lp n pl${b?' bl':''}${k%11?k<3||k>8?' sd':'':' sd cn'}"><rect class="ln2" x="${x}" y="30" width="${w}" height="34" rx="4"/>${[0,1,2,3].map(i=>[33.5,48.5].map(y=>`<rect class="l2" x="${(x+3+i*11.1).toFixed(1)}" y="${y}" width="9.6" height="12" rx="3"/>`).join('')).join('')}<ellipse class="rf" cx="${c}" cy="47" rx="34" ry="21" fill="url(#${b?'hob':'hoa'})"/><ellipse class="rf" cx="${c}" cy="47" rx="125" ry="120" fill="url(#${b?'gbw':'glw'})" fill-opacity=".38" style="mix-blend-mode:screen"/><ellipse class="rf" cx="${c}" cy="47" rx="66" ry="72" fill="url(#${b?'gb':'gl'})" style="mix-blend-mode:screen"/></g>`}).join('')+'<path d="M36 25H336M424 25H724" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/><rect x="344" y="18" width="72" height="58" rx="5" fill="#1b1e22" stroke="#3c4248" stroke-width="1.5"/><path d="M354 32H406M354 40H406M354 48H406M354 56H406M354 64H406" stroke="#050607" stroke-width="3.5" stroke-linecap="round"/>';
+  return`<g class="lp n pl${b?' bl':''}${k%11?k<3||k>8?' sd':' md':' sd cn'}"><rect class="ln2" x="${x}" y="30" width="${w}" height="34" rx="4"/>${[0,1,2,3].map(i=>[33.5,48.5].map(y=>`<rect class="l2" x="${(x+3+i*11.1).toFixed(1)}" y="${y}" width="9.6" height="12" rx="3"/>`).join('')).join('')}<ellipse class="rf" cx="${c}" cy="47" rx="34" ry="21" fill="url(#${b?'hob':'hoa'})"/><ellipse class="rf" cx="${c}" cy="47" rx="125" ry="120" fill="url(#${b?'gbw':'glw'})" fill-opacity=".38" style="mix-blend-mode:screen"/><ellipse class="rf" cx="${c}" cy="47" rx="66" ry="72" fill="url(#${b?'gb':'gl'})" style="mix-blend-mode:screen"/></g>`}).join('')+'<path d="M36 25H336M424 25H724" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/><rect x="344" y="18" width="72" height="58" rx="5" fill="#1b1e22" stroke="#3c4248" stroke-width="1.5"/><path d="M354 32H406M354 40H406M354 48H406M354 56H406M354 64H406" stroke="#050607" stroke-width="3.5" stroke-linecap="round"/>';
 const SHELL={
   pol:`<path d="M96 76H664L650 90H110Z" fill="#2b2f34"/><path d="M40 16H720L756 38V62L734 78H26L4 62V38Z" fill="#0b0c0e" stroke="#4a5057" stroke-width="2"/><path d="M42 20H718L748 40H12Z" fill="#fff" opacity=".07"/>`,
   neo:`<path d="M50 72H710L690 82H70Z" fill="#050607"/><path d="M34 22H726Q754 24 754 48Q752 72 726 74H34Q8 72 6 48Q6 24 34 22Z" fill="#0c0d0f"/><path d="M36 26H724Q746 28 746 46Q745 64 724 66H36Q15 64 14 46Q14 28 36 26Z" fill="#8f999f"/><path d="M36 28H724V33H36Z" fill="#dfe6ea" opacity=".6"/>`,
@@ -449,7 +449,7 @@ const BURST=Array.from({length:18},(_,k)=>k%9<8&&k%9%2===0?(k<9?0:1):-1);let br=
 const BF={amb:{1:[[0,1],[2,3]],3:[[0,3],[1,2]]},
   fire:{1:[[0,1,2],[3,4,5]],3:[[0,1,4,5],[2,3]],5:[[0,1,2,3,4,5],[]]},
   neo:{1:[[0,1,2,3,4,5],[6,7,8,9,10,11]],3:[[0,1,2,3,4,7,8,9,10,11],[5,6]],5:[[0,1,2,3,4,5,6,7,8,9,10,11],[]]}};
-BF.pol=BF.neo; /* 警車一樣是十二組燈 */
+BF.pol={...BF.neo,3:[[0,1,2,9,10,11],[3,4,5,6,7,8]]}; /* 警車一樣是十二組燈；內外交替是外面三顆紅藍、裡面三顆橘，三顆三顆輪流 */
 /* 消防車、警車和新式的燈面積大，只有手機寬度才在閃光門檻內；大螢幕維持原本每邊兩閃 */
 /* 雙黃燈開著時，警車跳到「黃燈引導」，其他車跳到「中間往外流」，關掉回到原本的閃法；中途自己轉旋鈕就以旋鈕為準 */
 let pre=null;
@@ -488,11 +488,11 @@ const paint=f=>LP.forEach((e,i)=>e.classList.toggle('l',f.includes(i)));
 function light(){
   clearInterval(lt);cancelAnimationFrame(br);ls=0;$('bar').classList.toggle('lit',barOn());const m=LM[lm],M=lm;$('lk').style.transform=`rotate(${LA[ORD[veh].indexOf(lm)]}deg)`;lit('lk',barOn()?ORD[veh].indexOf(lm):-1);$('con').classList.toggle('glow',pw||barOn());all('#ld button').forEach((b,i)=>tog(b,i===lm));
   if(!barOn())return paint([]);$('bar').classList.toggle('wh',M===6||M===5||M===3); /* 白光只有新式的燈有 */
-  $('bar').classList.toggle('bs',!!burst());$('bar').classList.toggle('cz',M===7);$('bar').classList.toggle('ym',M===8);
+  $('bar').classList.toggle('bs',!!burst());$('bar').classList.toggle('cz',M===7);$('bar').classList.toggle('ym',M===8);$('bar').classList.toggle('y3',veh==='pol'&&M===3);
   if(burst()){
     let t0=0,o=null;const go=t=>{t0=t0||t;const f=BURST[Math.floor((t-t0)*(LP.length>11?.015:.03)+.25)%18];if(f!==o){o=f;paint(f<0?[]:BF[veh][lm][f])}br=requestAnimationFrame(go)};return br=requestAnimationFrame(go)}
   if(M===6){const q=veh==='pol'?COMBOP:COMBO,B=$('bar').classList;paint(q[0][1]);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const go=()=>{lt=setTimeout(()=>{const e=q[++ls%q.length];B.toggle('cz',e[2]==='cz');B.toggle('ym',e[2]==='ym');paint(e[1]);go()},q[ls%q.length][0])};return go()}
-  const[ms,fr]=LP.length>11?LM12[M]:veh==='amb'?LM4[M]:[m[2],m[3]];paint(fr[0]);
+  const[ms,fr]=LP.length>11?veh==='pol'&&M===3?[LM12[3][0],[0,0,1,1].flatMap(i=>[BF.pol[3][i],[]])]:LM12[M]:veh==='amb'?LM4[M]:[m[2],m[3]];paint(fr[0]);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const go=()=>{lt=setTimeout(()=>{paint(fr[++ls%fr.length]);go()},ms.length?ms[ls%ms.length]:ms)};go()}
 }
 all('#ld button').forEach((b,i)=>b.onclick=()=>{lm=i;pre=null;light()});
@@ -646,7 +646,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270101-38';
+(()=>{const VER='20270101-39';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
