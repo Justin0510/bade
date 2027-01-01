@@ -13,7 +13,7 @@ main.w{padding-bottom:env(safe-area-inset-bottom)}
 .ver{text-align:center;font-size:12px;line-height:1.5;opacity:.85;font-variant-numeric:tabular-nums}#con .ver .upb,.ver .upb{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#ffb000;color:#1b1b1b;font-size:14px;font-weight:600}main .ver{padding:6px 0 10px}
 #sab{position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-bottom)}
 @media(max-width:799px){html.sir #con{min-height:0}}</style>
-<meta name="claude:search" content="八德出勤模擬器，消防和救護出勤的模擬工具。開場是八德分隊標誌和警示燈，可按開始或操作介紹。警報器分頁有警示燈條、換閃法的旋鈕、警報聲旋鈕、方向燈、喇叭、警笛，可換消防車、救護車、警車、新式燈。3D 車輛分頁有整台消防車和救護車的立體模型，可拖曳旋轉，燈會跟著閃。出動廣播分頁先播警笛和鈴聲，再用中文念出案類、車輛和地點，可改內容與語速。模擬用，非真實派遣。">
+<meta name="claude:search" content="八德出勤模擬器，消防和救護出勤的模擬工具。開場是八德分隊標誌和警示燈，可按開始或操作介紹。警報器分頁有警示燈條、換閃法的旋鈕、警報聲旋鈕、方向燈、喇叭、警笛，可換消防車、救護車、警車、新式燈。3D 車輛分頁有消防車、勤務車和救護車的立體模型，可拖曳旋轉，燈會跟著閃。出動廣播分頁先播警笛和鈴聲，再用中文念出案類、車輛和地點，可改內容與語速。模擬用，非真實派遣。">
 <style>
 :root{color-scheme:light dark;--m:#b3261e;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1b1b,#f1f1f1);--sub:light-dark(#595959,#b4b4b4);--line:light-dark(#cfcfcf,#4a4a4a);--field:light-dark(#f5f5f5,#222)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -99,7 +99,7 @@ nav{background:#17191c;color:#fff}nav .w{display:grid;grid-template-columns:1fr 
 <div id="rbw"><button id="rb">遙控器</button></div><div class="hold" id="hold"><button id="horn">喇叭<small>HORN，按住</small></button><button id="sir">警笛<small><i class="en">SIREN，</i>按住</small></button><button id="pwn" class="po">鳴笛警告<small>按一下</small></button></div>
 </div></div>
 <p class="note">模擬用，勿在道路上播放。燈光會快閃，有癲癇或怕閃光者勿看。</p>
-<div id="v3" hidden><div class="cv"><canvas id="v3c" role="img" aria-label="3D 車輛模型，可拖曳旋轉"></canvas><p>拖曳旋轉・兩指縮放</p><p class="ms" id="v3m" role="status"></p></div><div class="pn"><div class="rw ca"><button data-c="fire">消防車</button><button data-c="amb">救護車</button></div><div class="rw vw"><button data-v="f">前面</button><button data-v="s">側面</button><button data-v="b">後面</button><button data-v="t">上面</button></div><div class="rw ac"><button data-a="duty" aria-pressed="false">勤務<small>燈＋警報</small></button><button data-a="light" aria-pressed="false">警示<small>只有燈</small></button><button data-a="tb" aria-pressed="false">雙黃燈<small>閃爍</small></button><button class="v3h">汽笛<small>按住</small></button></div><div class="vo"><button data-a="vd" aria-label="音量小一點">−</button><span id="v3v"></span><button data-a="vu" aria-label="音量大一點">＋</button></div><p class="nt">模擬用，勿在道路上播放。燈光會快閃，有癲癇或怕閃光者勿看。</p></div></div>
+<div id="v3" hidden><div class="cv"><canvas id="v3c" role="img" aria-label="3D 車輛模型，可拖曳旋轉"></canvas><p>拖曳旋轉・兩指縮放</p><p class="ms" id="v3m" role="status"></p></div><div class="pn"><div class="rw ca"><button data-c="fire">消防車</button><button data-c="duty">勤務車</button><button data-c="amb">救護車</button></div><div class="rw vw"><button data-v="f">前面</button><button data-v="s">側面</button><button data-v="b">後面</button><button data-v="t">上面</button></div><div class="rw ac"><button data-a="duty" aria-pressed="false">勤務<small>燈＋警報</small></button><button data-a="light" aria-pressed="false">警示<small>只有燈</small></button><button data-a="tb" aria-pressed="false">雙黃燈<small>閃爍</small></button><button class="v3h">汽笛<small>按住</small></button></div><div class="vo"><button data-a="vd" aria-label="音量小一點">−</button><span id="v3v"></span><button data-a="vu" aria-label="音量大一點">＋</button></div><p class="nt">模擬用，勿在道路上播放。燈光會快閃，有癲癇或怕閃光者勿看。</p></div></div>
 <div id="rm" role="dialog" aria-label="遙控器" hidden><div class="rb"><div class="rt"><i></i><span id="rs"></span><button id="rx">收起</button></div><div class="rk2"><button data-r="duty" aria-pressed="false">勤務<small>燈＋警報</small></button><button data-r="light" aria-pressed="false">警示<small>只有燈</small></button><button data-r="chirp">汽笛<small>短鳴，按住</small></button><button data-r="siren" aria-pressed="false">警笛<small>只有警報</small></button><button data-r="pa">廣播<small>出動廣播</small></button><button data-r="vd">音量 −</button><button data-r="vu">音量 ＋</button></div></div></div>
 </div></section>
 
@@ -617,20 +617,20 @@ for(const k of['pow','lb','lm','tl','tb','tr'])$(k).addEventListener('click',()=
 if(!navigator.vibrate)[...all('#dial button,#ld button'),...all('#rm button:not([data-r=chirp])'),...['rb','pow','lb','lm','tl','tb','tr','vF','vA','vN','vP'].map($)].forEach(native);
 for(const k of['horn','sir'])$(k).addEventListener('pointerdown',()=>buzz(30));
 /* ── 3D 車輛：蓋在警報器上面的一頁，燈直接跟著主畫面的燈條閃；模型檔打開這頁才下載 ── */
-let v3=null,v3was='';
+let v3=null,v3was='',v3k='fire'; /* v3k：3D 正在看哪台；勤務車的燈條跟消防車同款，警報器那頁用消防 */
 const v3on=()=>!$('v3').hidden;
-function v3sync(){const m=rmode(),v=+$('vol').value;all('#v3 .ac [data-a]').forEach(b=>tog(b,b.dataset.a==='tb'?is($('tb')):b.dataset.a===m));all('#v3 [data-c]').forEach(b=>tog(b,b.dataset.c===veh));
+function v3sync(){const m=rmode(),v=+$('vol').value;all('#v3 .ac [data-a]').forEach(b=>tog(b,b.dataset.a==='tb'?is($('tb')):b.dataset.a===m));all('#v3 [data-c]').forEach(b=>tog(b,b.dataset.c===v3k));
   const t=(m==='duty'||m==='siren')&&!v?'先把音量轉大':'音量 '+v+'%';if($('v3v').textContent!==t)$('v3v').textContent=t}
-function v3car(k){vehicle(k);fit();if(v3)v3.show(k);v3sync()}
+function v3car(k){v3k=k;vehicle(k==='amb'?'amb':'fire');fit();if(v3)v3.show(k);v3sync()}
 function v3open(s){
   if(s===v3on())return;$('v3').hidden=!s;tog($('t3'),s);tog($('tS'),!s);
   if(!s){bend();v3?.stop();if(v3was&&veh==='fire'){vehicle(v3was);fit()}v3was='';return}
-  $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');v3sync();scrollTo(0,0);
-  const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,left:v3b('aL'),right:v3b('aR')}));$('v3m').textContent='';v3.size();v3.show(veh);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
-  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270101-44';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
+  $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3sync();scrollTo(0,0);
+  const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,left:v3b('aL'),right:v3b('aR')}));$('v3m').textContent='';v3.size();v3.show(v3k);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
+  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270101-45';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
 /* 方向燈跟箭頭同拍：亮 0.4 秒、暗 0.4 秒 */
 const v3b=i=>{const e=$(i);if(!e.classList.contains('on'))return false;const a=e.getAnimations?.()[0];return((a?.currentTime??performance.now())%800)<400};
-all('#v3 [data-c]').forEach(b=>b.onclick=()=>{buzz(18);if(b.dataset.c!==veh){v3was='';v3car(b.dataset.c)}});
+all('#v3 [data-c]').forEach(b=>b.onclick=()=>{buzz(18);if(b.dataset.c!==v3k){v3was='';v3car(b.dataset.c)}});
 all('#v3 [data-v]').forEach(b=>b.onclick=()=>{buzz(18);v3?.view(b.dataset.v)});
 all('#v3 [data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;buzz(18);if(k==='tb')turn('tb');else if(k[0]==='v')document.querySelector(`[data-r=${k}]`).onclick();else rset(k);v3sync()});
 if(!navigator.vibrate)all('#v3 button:not(.v3h)').forEach(native);
@@ -656,7 +656,7 @@ const TOUR=[
   ['#rbw','遙控器','按下去會換成一支遙控器：勤務是燈加警報，警示只有燈，警笛只有聲音，汽笛要按住才響。'],
   ['.vk','音量','只管警報聲和警笛，喇叭、方向燈不受影響。一開始是 0%，轉一格是 10%，點右半邊大一格，點左半邊小一格。'],
   ['.hold','喇叭、警笛','喇叭按住才響，開電源後會變成汽笛。警笛要先開電源：按住拉高，放開會慢慢降下來。'],
-  ['#t3','3D 車輛','整台消防車和救護車的立體模型，可以用手指轉著看，警示燈會跟著一起閃。'],
+  ['#t3','3D 車輛','消防車、勤務車和救護車的立體模型，可以用手指轉著看，警示燈會跟著一起閃。'],
   ['#tB','出動廣播','另一頁是出動廣播，點這裡就會切過去。接下來帶你看怎麼用。'],
   /* 第四格 b＝廣播頁，e＝廣播頁的救護 */
   ['.seg','火警或救護','先選要播哪一種。兩種的警笛聲和念法不一樣。','b'],
@@ -694,7 +694,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270101-44';
+(()=>{const VER='20270101-45';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
