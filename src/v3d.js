@@ -91,15 +91,15 @@ function wheel(x,z,r,w,truck){
 
 /* ── 燈 ── */
 /* 光暈：中心白熱，往外才是燈的顏色；GK 是放大倍數，亮的總面積壓在閃光門檻內（見 frame） */
-const GK=4.1,glowC={};
+const GK=2.1,glowC={};
 function glowOf(col,streak){const k=col+(streak?1:0);if(glowC[k])return glowC[k];const q=new T.Color(col),[r,g,b]=[q.r,q.g,q.b].map(v=>Math.round((v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)*255)),mix=(t,a)=>`rgba(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)},${a})`;
-  return glowC[k]=canvasTex(256,256,(c,w)=>{const d=c.createRadialGradient(128,128,0,128,128,128);for(const[p,t,a]of streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.07,1,1],[.13,.62,.96],[.2,.22,.8],[.32,.05,.46],[.5,0,.19],[.74,0,.05],[1,0,0]])d.addColorStop(p,mix(t,a));c.fillStyle=d;c.fillRect(0,0,w,w)})}
+  return glowC[k]=canvasTex(256,256,(c,w)=>{const d=c.createRadialGradient(128,128,0,128,128,128);for(const[p,t,a]of streak?[[0,1,1],[.1,.75,.8],[.35,.25,.32],[.7,.05,.08],[1,0,0]]:[[0,1,1],[.12,1,1],[.2,.6,1],[.3,.16,.86],[.42,.03,.46],[.58,0,.17],[.78,0,.04],[1,0,0]])d.addColorStop(p,mix(t,a));c.fillStyle=d;c.fillRect(0,0,w,w)})}
 /* key：數字＝跟燈條第幾顆同步；'A'／'B'＝燈條左半／右半；'H' 頭燈、'T' 尾燈、'L'／'R' 方向燈 */
 function lamp(key,mesh,col,off,size,pos,pw=2.4){
   const m=new T.MeshStandardMaterial({color:off,roughness:.25,emissive:col,emissiveIntensity:0});mesh.material=m;mesh.castShadow=false;let s=null;
   const big=typeof key!=='string'||/^[OIPW]/.test(key),sz=size*(key==='W'?1.15:typeof key==='string'&&big?GK*.72:big?GK:1.35);let st=null;const spr=(map)=>{const o=new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));o.visible=false;G.add(o);return o};
-  if(size){s=spr(glowOf(col));s.scale.setScalar(sz);s.position.set(...pos);if(big&&size>=.3){st=spr(glowOf(col,1));st.scale.set(sz*1.9,sz*.13,1)}}
-  L.push({key,m,s,st,sz,pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?1.9:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
+  if(size){s=spr(glowOf(col));s.scale.setScalar(sz);s.position.set(...pos);if(big&&size>=.3){st=spr(glowOf(col,1));st.scale.set(sz*1.35,sz*.1,1)}}
+  L.push({key,m,s,st,sz,big:big&&key!=='W',pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?3.4:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
 const RED='#ff1408',ROFF='#5d0a0d',AMB='#ff9a10',AOFF='#7a4408',WHT='#fff3dc';
 
 /* 輪拱內側塗黑，看過去不會是紅的隧道 */
@@ -445,16 +445,25 @@ window.V3D=(cv,get)=>{
   const limit=()=>{base=dist(Math.PI/2,1.42);oc.minDistance=base*.42;oc.maxDistance=base*1.7};
   function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(info){limit();const[a,p]=now();place(a,p,dist(a,p));oc.update()}}
   function view(k){const[a,p]=V[k];touched=true;let[a0,p0,d0]=now();let da=((a-a0+Math.PI*3)%(Math.PI*2))-Math.PI;tw={t:0,a0,p0,d0,da,p,d:dist(a,p)}}
-  function show(k){const c=car(k);if(cur)cars[cur].g.visible=false;cur=k;c.g.visible=true;info=c.i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}wl=0;sh.scale.set(info.R*2.25,{amb:2.5,duty:2.5,fire:2.9}[k],1);sh.position.x=info.cx;spill.scale.set(info.R*3.1,6.2,1);spill.position.x=info.cx;rd.shadowMap.needsUpdate=true;tw=null;limit();const[a,p]=V.q;place(a,p,dist(a,p));oc.update()}
+  function show(k){const c=car(k);if(cur)cars[cur].g.visible=false;cur=k;c.g.visible=true;info=c.i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}wl=0;sh.scale.set(info.R*2.25,{amb:2.5,duty:2.5,fire:2.9}[k],1);sh.position.x=info.cx;spill.scale.set(info.R*3.1,6.2,1);spill.position.x=info.cx;rd.shadowMap.needsUpdate=true;tw=null;limit();const[a,p]=V.q;place(a,p,dist(a,p));oc.update();gg=1;for(let i=0;i<12;i++)fitG()}
+  /* 閃光門檻：WCAG 2.3.1 是同時閃的面積不超過 21824 平方 px。估的時候當作所有警示燈同時亮，
+     gg 是光暈倍率，平常是 1，快超過 LIM 才縮；TAU 是多淡的紅還算閃光，照截圖實際量出來校準 */
+  const LIM=21824*.97,TAU=.2,CELL=7;let gg=1,fld=new Float32Array(0);const pv=new T.Vector3(),PR=(()=>{const a=[[0,1],[.12,1],[.2,1],[.3,.86],[.42,.46],[.58,.17],[.78,.04],[1,0]],o=[];for(let i=0;i<=64;i++){const r=Math.sqrt(i/64);let k=1;while(k<a.length-1&&a[k][0]<r)k++;const[p,q]=[a[k-1],a[k]];o.push(p[1]+(q[1]-p[1])*Math.min(1,(r-p[0])/(q[0]-p[0])))}return o})();
+  function lit(){const w=cv.clientWidth,hh=cv.clientHeight,nx=Math.ceil(w/CELL),ny=Math.ceil(hh/CELL),K=hh/(2*Math.tan(cam.fov*Math.PI/360));if(fld.length<nx*ny)fld=new Float32Array(nx*ny);fld.fill(0);cam.updateMatrixWorld();
+    for(const o of cars[cur].l){if(!o.big||!o.s)continue;pv.copy(cam.position).sub(o.at);const d=pv.length(),f=pv.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7));if(a<.02)continue;
+      const q=.1+o.sz*.28,r=o.sz*gg/2*K/(d-q);pv.copy(o.at).project(cam);const x=(pv.x+1)*w/2,y=(1-pv.y)*hh/2,i0=Math.max(0,Math.floor((x-r)/CELL)),i1=Math.min(nx-1,Math.floor((x+r)/CELL)),j0=Math.max(0,Math.floor((y-r)/CELL)),j1=Math.min(ny-1,Math.floor((y+r)/CELL)),ir=64/(r*r);
+      for(let j=j0;j<=j1;j++){const dy=(j+.5)*CELL-y;for(let i=i0;i<=i1;i++){const dx=(i+.5)*CELL-x,u=(dx*dx+dy*dy)*ir;if(u<64)fld[j*nx+i]+=a*PR[u|0]}}}
+    let n=0;for(let i=nx*ny;i--;)if(fld[i]>TAU)n++;return n*CELL*CELL}
+  const fitG=()=>{const A=lit();gg=Math.max(.35,Math.min(1,gg*Math.pow(LIM*(cur==='fire'?.72:1)/Math.max(A,400),.45)));return A};
   function frame(t){if(!run)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;
     if(tw){tw.t=Math.min(1,tw.t+dt/(calm?.001:.7));const e=1-(1-tw.t)**3;place(tw.a0+tw.da*e,tw.p0+(tw.p-tw.p0)*e,tw.d0+(tw.d-tw.d0)*e);if(tw.t>=1)tw=null}
     else if(!touched&&!calm){const[a,p]=now();const n=a+dt*.18;place(n,p,dist(n,p))}
-    oc.update();const s=get(),n=s.bar.length,half=n/2,any0=s.bar.some(v=>v),fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
+    oc.update();fitG();const s=get(),n=s.bar.length,half=n/2,any0=s.bar.some(v=>v),fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
     for(const o of cars[cur].l){const k=o.key,on=!!(k==='O'||k==='I'?s.bar.length===4?(k==='O'?s.bar[0]||s.bar[3]:s.bar[1]||s.bar[2]):any0:k==='P0'||k==='P1'||k==='P2'?s.lit&&(!fast||(k==='P2'?t%133<100:(t%266<133)===(k==='P0'))):k==='W'?s.white:k==='H'||k==='T'?s.power:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
       if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?o.pw:0;if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
-      if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.45:0,Math.min(1,f*1.7)),z=o.sz*Math.min(1,d/base); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
-        o.s.material.opacity=a;v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.9,z*.13,1);o.st.material.opacity=a*.8}}}
+      if(on&&o.s){const v=o.s.position.copy(cam.position).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
+        o.s.material.opacity=a;v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.35,z*.1,1);o.st.material.opacity=a*.8}}}
     sp+=((s.lit?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;rd.render(sc,cam)}
   oc.addEventListener('start',()=>{touched=true;tw=null});addEventListener('resize',()=>run&&size());
-  return{dbg(p,q,f,w){touched=true;tw=null;oc.enabled=false;oc.update=()=>{};cam.position.set(...p);cam.quaternion.set(...q);cam.fov=f;cam.updateProjectionMatrix()},show,view,size,start(){if(run)return;run=true;last=0;size();raf=requestAnimationFrame(frame)},stop(){run=false;cancelAnimationFrame(raf)},snap(a,p,k=1){touched=true;tw=null;place(a,p,dist(a,p)*k)}}
+  return{dbg(p,q,f,w){touched=true;tw=null;oc.enabled=false;oc.update=()=>{};cam.position.set(...p);cam.quaternion.set(...q);cam.fov=f;cam.updateProjectionMatrix()},show,view,size,start(){if(run)return;run=true;last=0;size();raf=requestAnimationFrame(frame)},stop(){run=false;cancelAnimationFrame(raf)},snap(a,p,k=1){touched=true;tw=null;place(a,p,dist(a,p)*k);for(let i=0;i<12;i++)fitG()},lit:()=>[gg,lit()]}
 };
