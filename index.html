@@ -247,8 +247,10 @@ $('play').onclick=async()=>{
 /* 警報器：頻率與節奏依錄影量測 */
 const POS=[['idle','待機','STANDBY','可按汽笛、警笛'],['man','手動','MANUAL','按住警笛才會響'],['yelp','急促音','YELP','快速起伏'],['wail','長鳴音','WAIL','慢慢起伏'],['hilo','高低音','SPEED WAIL','高低交替'],
   ['euro','歐式高低音','EURO','音低、換得慢']];
+/* 警車的轉盤換成另一組，照「示意停車、鳴笛前的警告、緊急程度 1～3」錄影量的 */
+const POSF=[...POS],POSP=[POS[0],['stop','示意停車','PULL OVER','響一次，再點一次重播'],['warn','鳴笛警告','WARNING','響一次，再點一次重播'],['em1','緊急 1','LEVEL 1','快速起伏，音較高'],['em2','緊急 2','LEVEL 2','快速上下掃'],['em3','緊急 3','LEVEL 3','極為緊急，混合音']];
 const TOP=1413,A=[-108,-65,-22,22,65,108];
-let pw=false,pos=0,osc,og,hg,lo,lg,mg,gen,nt,loop,held='',back;
+let W0,W1,bips=[],pw=false,pos=0,osc,og,hg,lo,lg,mg,gen,nt,loop,held='',back;
 /* 旋鈕：黑色圓盤不動，中間凸起的握把和白線跟著轉 */
 function knob(id,ang,top,size){
   const e=$(id),at=`top:${top}px;width:${size}px;height:${size}px;margin:-${size/2}px`;
@@ -260,7 +262,10 @@ function knob(id,ang,top,size){
 const lit=(id,n)=>all('#'+id+'-b .dt').forEach((e,i)=>e.classList.toggle('on',i===n));
 const PH=matchMedia('(max-width:799px)').matches; /* 手機用較緊的尺寸 */
 knob('knob',A,PH?132:180,PH?142:156);
-$('dial').insertAdjacentHTML('beforeend',POS.map((p,i)=>`<button data-i="${i}" style="left:${50+Math.sin(A[i]*Math.PI/180)*40}%;top:${(PH?132:180)-Math.cos(A[i]*Math.PI/180)*(Math.abs(A[i])===65?(PH?142:150):Math.abs(A[i])>90?(PH?122:130):PH?114:136)}px">${p[1].replace('歐式高低音','歐式')}<small>${p[2]}</small></button>`).join(''));
+$('dial').insertAdjacentHTML('beforeend',POS.map((p,i)=>`<button data-i="${i}" style="left:${50+Math.sin(A[i]*Math.PI/180)*40}%;top:${(PH?132:180)-Math.cos(A[i]*Math.PI/180)*(Math.abs(A[i])===65?(PH?142:150):Math.abs(A[i])>90?(PH?122:130):PH?114:136)}px"></button>`).join(''));
+const dialText=()=>all('#dial button').forEach((b,i)=>b.innerHTML=POS[i][1].replace('歐式高低音','歐式')+`<small>${POS[i][2]}</small>`);dialText();
+/* 換車種時換一組聲音：原本在響就接到第四格（長鳴音／緊急 1），沒在響就回待機 */
+function dialSet(v){const n=v==='pol'?POSP:POSF;if(POS[1]===n[1])return;const on=!!TONE[POS[pos][0]];if(pw){bend(false);up()}hush();back=0;hold=null;POS.splice(0,6,...n);pos=on?3:0;dialText();if(pw)resume();show()}
 function show(){
   $('pow').setAttribute('aria-pressed',pw);$('knob').style.transform=`rotate(${A[pos]}deg)`;lit('knob',pw?pos:-1);$('con').classList.toggle('glow',pw);
   all('#dial button').forEach((b,i)=>b.setAttribute('aria-pressed',pw&&i===pos));
@@ -273,7 +278,8 @@ function build(){
   const wave=h=>{const a=new Float32Array(h.length);return ctx.createPeriodicWave(a,Float32Array.from(h))};
   mg=ctx.createGain();og=ctx.createGain();hg=ctx.createGain();og.gain.value=hg.gain.value=0;
   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=5200;
-  osc=ctx.createOscillator();osc.setPeriodicWave(wave([0,1,.05,.3,.02,.18,0,.1]));osc.frequency.value=700;osc.connect(og);og.connect(f);
+  W0=wave([0,1,.05,.3,.02,.18,0,.1]);W1=wave([0,.45,.05,1,0,.08,0,.12]);
+  osc=ctx.createOscillator();osc.setPeriodicWave(W0);osc.frequency.value=700;osc.connect(og);og.connect(f);
   /* 低頻模式：跟著主音走的低一、低兩個八度，只留八度音才不會走音 */
   lg=ctx.createGain();lg.gain.value=0;const lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=750;lf.connect(lg);lg.connect(mg);
   lo=ctx.createOscillator();lo.setPeriodicWave(wave([0,1,.55,0,.2,0,.08]));lo.frequency.value=178;lo.connect(lf);lo.start();
@@ -295,18 +301,32 @@ const TONE={
   *yelp(){for(;;){yield[1520,.09,1];yield[740,.235,1]}},
   *wail(j){let dn=!!j,f=j/WP||0;for(;;){let t=0;for(const[a,q]of dn?DN:UP){if(!f||q<f){yield[q*WP,(a-t)*WT,1];f=0}t=a}f=0;dn=!dn}},
   *hilo(){yield[611,.4*HT,0];for(;;){yield[958,.55*HT,0];yield[710,.4*HT,0]}},
-  *euro(){for(;;){yield[435,.6,0];yield[580,.6,0]}}
+  *euro(){for(;;){yield[435,.6,0];yield[580,.6,0]}},
+  *em1(){for(;;)for(const[q,d]of[[1070,.035],[1180,.045],[1226,.1],[1090,.03],[890,.05],[740,.04],[610,.04]])yield[q,d,1]},
+  *em2(){for(;;){yield[1082,.165,1];yield[522,.175,1]}},
+  /* 一輪約 9.5 秒：滑高、快掃五下、高低音、往上衝四下、高低音、快掃四下、滑高 */
+  *em3(){const y=function*(n){for(;n--;){yield[1082,.165,1];yield[522,.175,1]}};
+    for(;;){yield[522,.01,0];yield[622,.19,1];yield[714,.17,1];yield[798,.33,1];yield[522,.01,0];yield*y(5);yield[576,.52,0];yield[784,.54,0];
+      for(let i=4;i--;){yield[514,.01,0];yield[1026,.34,1]}yield[576,.5,0];yield[784,.4,0];yield[522,.01,0];yield*y(4);yield[500,.01,0];yield[706,.45,1];yield[806,.28,1];yield[850,.22,1];yield[918,.4,1]}}
 };
+/* 只響一次的聲音：示意停車＝兩聲短鳴；鳴笛警告＝一聲長鳴往下滑，再嗶嗶兩聲 */
+const SHOT={stop:[[0,398,386,.33,.3],[1.24,418,383,.66,.36]],warn:[[0,514,386,1.7,.24]]};
+function shot(id){
+  hush();back=0;plan=[];osc.setPeriodicWave(W1);const t=ctx.currentTime+.03,g=og.gain;g.cancelScheduledValues(0);g.setValueAtTime(0,t);
+  for(const[a,p,q,d,e]of SHOT[id]){osc.frequency.setValueAtTime(p,t+a);osc.frequency.exponentialRampToValueAtTime(q,t+a+d);g.setValueAtTime(0,t+a);g.linearRampToValueAtTime(.5,t+a+.012);g.setValueAtTime(.45,t+a+d);g.linearRampToValueAtTime(.15,t+a+d+.06);g.linearRampToValueAtTime(0,t+a+d+e)}
+  if(id==='warn'){const b=ctx.createGain();b.gain.setValueAtTime(0,t);b.connect(mg);for(const a of[1.94,2.28]){b.gain.setValueAtTime(0,t+a);b.gain.linearRampToValueAtTime(.45,t+a+.008);b.gain.setValueAtTime(.4,t+a+.14);b.gain.linearRampToValueAtTime(.12,t+a+.17);b.gain.linearRampToValueAtTime(0,t+a+(a<2?.33:.7))}
+    bips=[[541,.25],[764,.6],[988,.3]].map(([f,v])=>{const o=ctx.createOscillator(),k=ctx.createGain();o.frequency.value=f;k.gain.value=v;o.connect(k);k.connect(b);o.start(t);o.stop(t+3.1);return o})}
+}
 /* 自己記下排了哪些音高，用時間算出現在多高；iPhone 讀 frequency.value 不一定是當下的音 */
 let plan=[],que=[],hold=null;
 /* 喇叭按著時先暫停：記下現在的音和還沒響完的段落，放開從同一點接下去 */
 const pause=()=>{const t=ctx.currentTime;return{f:cur(),rest:plan.filter(z=>z[2]>t+.001).map(([a,,b,q,s])=>[q,b-Math.max(a,t),s])}};
 const cur=()=>{const t=ctx.currentTime;let f=450;for(const[a,p,b,q,s]of plan){if(t<a)break;f=t>=b?q:s?p*(q/p)**((t-a)/(b-a)):q}return f};
-function hush(){clearInterval(loop);clearTimeout(back);if(osc){osc.frequency.cancelScheduledValues(0);lo.frequency.cancelScheduledValues(0);lvl(og,0);lvl(hg,0);lvl(lg,0)}}
+function hush(){clearInterval(loop);clearTimeout(back);bips.forEach(o=>{try{o.stop()}catch(e){}});bips=[];if(osc){osc.setPeriodicWave(W0);osc.frequency.cancelScheduledValues(0);lo.frequency.cancelScheduledValues(0);lvl(og,0);lvl(hg,0);lvl(lg,0)}}
 const low=()=>is($('lm')),mix=()=>{lvl(og,low()?.16:.5);lvl(lg,low()?.62:0)};
 function resume(j=0,h0=null){
   hush();const T=TONE[POS[pos][0]];if(!pw||!T)return;
-  if(!h0)gen=T(j);que=h0?h0.rest:[];nt=ctx.currentTime+.03;const f0=h0?h0.f:j||(pos===2?740:pos===3?765*WP:TOP);osc.frequency.setValueAtTime(f0,ctx.currentTime);lo.frequency.setValueAtTime(f0/4,ctx.currentTime);plan=[[ctx.currentTime,f0,ctx.currentTime,f0,0]];
+  if(!h0)gen=T(j);que=h0?h0.rest:[];nt=ctx.currentTime+.03;const f0=h0?h0.f:j||({yelp:740,wail:765*WP,em1:610,em2:522,em3:522}[POS[pos][0]]||TOP);osc.frequency.setValueAtTime(f0,ctx.currentTime);lo.frequency.setValueAtTime(f0/4,ctx.currentTime);plan=[[ctx.currentTime,f0,ctx.currentTime,f0,0]];
   const fill=()=>{while(nt<ctx.currentTime+.6){const[f,d,s]=que.length?que.shift():gen.next().value,z=plan.at(-1);plan.push([s?z[2]:nt,z[3],nt+d,f,s]);if(plan.length>40)plan.splice(0,20);for(const[P,q]of[[osc.frequency,f],[lo.frequency,f/4]]){if(s)P.exponentialRampToValueAtTime(q,nt+d);else{P.setValueAtTime(q,nt);P.setValueAtTime(q,nt+d-.001)}}nt+=d}};
   fill();loop=setInterval(fill,100);mix();
 }
@@ -316,7 +336,7 @@ function down(k){
   else if(!pw){$('hint').textContent='請先開電源';return}
   if(bp?.auto)bend(); /* 驅離還在響時按喇叭或警笛：直接換過去 */
   if(held)return;const quiet=!TONE[POS[pos][0]],f=cur(),coast=back&&held==='';
-  hold=null;if(pw&&k==='horn'&&!quiet){hold=pause();if(back)gen=TONE[POS[pos][0]](pos===3?890:0)} /* 警笛還在往下滑時，滑完再接回原本的聲音 */
+  hold=null;if(pw&&k==='horn'&&!quiet){hold=pause();if(back)gen=TONE[POS[pos][0]](POS[pos][0]==='wail'?890:0)} /* 警笛還在往下滑時，滑完再接回原本的聲音 */
   hush();held=k;$(k).classList.add('dn');
   if(k==='horn')lvl(hg,1.1);else{glide(quiet&&!coast?450:Math.max(450,f),TOP,quiet?.8:.05);lvl(og,.5)}
   back=0;
@@ -338,7 +358,7 @@ const barOn=()=>pw&&is($('lb'));
 /* 關電源只斷電，旋鈕留在原位；再開電源就接著響那個聲音 */
 function off(){bend(false);up();pw=false;hush();back=0;light();show()}
 $('pow').onclick=()=>{if(pw)return off();stop();build();vol();pw=true;resume();light();show()};
-all('#dial button').forEach((b,i)=>b.onclick=()=>{pos=i;if(pw){up();ctx.resume();resume()}show();if(!pw)$('hint').textContent='已轉到'+POS[i][1]});
+all('#dial button').forEach((b,i)=>b.onclick=()=>{pos=i;if(pw){up();ctx.resume();SHOT[POS[i][0]]?shot(POS[i][0]):resume()}show();if(!pw)$('hint').textContent='已轉到'+POS[i][1]});
 $('lm').onclick=()=>{tog($('lm'),!low());if(pw&&!held&&!back&&TONE[POS[pos][0]])mix()};
 $('vol').addEventListener('input',()=>{show();vol()}); /* 音量從 0 轉開時，提示字也要跟著換 */
 /* ── 遙控器：勤務＝燈＋警報，警示＝只有燈，警笛＝只有警報，再按一次關掉；汽笛按住才響，驅離按一下響一聲 ── */
@@ -357,7 +377,7 @@ let bp=null;const BK=['chirp','push'];
 function beep(k,b){
   if(k==='chirp'&&bp?.auto)bend();
   if(held)return;stop();build();ctx.resume();
-  const h0=pw&&TONE[POS[pos][0]]?pause():null;if(h0&&back)gen=TONE[POS[pos][0]](pos===3?890:0);
+  const h0=pw&&TONE[POS[pos][0]]?pause():null;if(h0&&back)gen=TONE[POS[pos][0]](POS[pos][0]==='wail'?890:0);
   hush();back=0;held='rm';const t=ctx.currentTime+.01,g=ctx.createGain(),os=[];g.connect(ctx.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);
   const tone=(f,v,w)=>{const o=ctx.createOscillator(),a=ctx.createGain();if(w)o.setPeriodicWave(w);o.frequency.setValueAtTime(f,t);a.gain.value=v;o.connect(a);a.connect(g);o.start(t);os.push(o);return o.frequency};
@@ -503,7 +523,7 @@ function lightDial(){
   all('#ld button').forEach((b,k)=>{const i=o.indexOf(k);b.hidden=i<0;const z=b.nextElementSibling;if(i>=0){const a=LA[i]*Math.PI/180;b.style.left=50+Math.sin(a)*(PH?33:39)+'%';b.style.top=(PH?117:150)-Math.cos(a)*(PH?97:116)+'px'}if(z&&z.classList.contains('hz')){z.hidden=b.hidden;z.style.left=b.style.left;z.style.top=b.style.top}});
   all('#lk-b .dt').forEach((d,i)=>{d.style.display=i<n?'':'none';if(i<n){const a=LA[i]*Math.PI/180;d.setAttribute('cx',Math.sin(a)*110);d.setAttribute('cy',-Math.cos(a)*110)}});
 }
-function vehicle(v){if(v===veh)return;const hz=pre!==null;hazard(false);veh=v;lightDial();tog($('vF'),v==='fire');tog($('vA'),v==='amb');tog($('vN'),v==='neo');tog($('vP'),v==='pol');drawBar();light();if(hz)hazard(true)}
+function vehicle(v){if(v===veh)return;const hz=pre!==null;hazard(false);veh=v;dialSet(v);lightDial();tog($('vF'),v==='fire');tog($('vA'),v==='amb');tog($('vN'),v==='neo');tog($('vP'),v==='pol');drawBar();light();if(hz)hazard(true)}
 $('vF').onclick=()=>vehicle('fire');$('vA').onclick=()=>vehicle('amb');$('vN').onclick=()=>vehicle('neo');$('vP').onclick=()=>vehicle('pol');
 $('lb').onclick=()=>{tog($('lb'),!is($('lb')));light();if(!pw)$('hint').textContent=is($('lb'))?'開電源就會亮':'警示燈關著'};lightDial();light();
 /* 方向燈滴答聲：箭頭亮時「滴」，暗時「答」 */
@@ -646,7 +666,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270101-39';
+(()=>{const VER='20270101-40';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
