@@ -213,7 +213,8 @@ function fire(){
   /* 捲門上的紅黃斜紋，車尾那段往上折 */
   for(const[a,b]of[[-1.03,.71],[-2.28,-1.17]]){side(rpoly(rect(a,1.06,b,1.31),.001),M.stripe,.009);const k=.62,d=.155,lo=a;for(let x=.74;x>a-.02;x-=.31){const P=[[x-d,1.06],[x,1.06],[x-d,1.31],[x-2*d,1.31]];if(P[3][0]<a||P[1][0]>b)continue;side(rpoly(P,.001),M.fluo,.011)}}
   {const P=(a,b)=>[[-2.28-a,1.06],[-2.28-b,1.06],[-2.28-b-.62,zT-.01],[-2.28-a-.62,zT-.01]];side(rpoly(P(-.13,.02),.001),M.fluo,.0115);side(rpoly(P(.02,.12),.001),M.stripe,.0115);side(rpoly(P(.12,.25),.001),M.fluo,.0115)}
-  both(s=>{for(const x of[.79,-1.1])box(.02,.6,.02,M.silver,x,.66,s*(HW+.004),.003);for(const x of[.82,-1.2])box(.03,.075,.02,M.yellowF,x,.75,s*(HW+.006),.008);
+  both(s=>{for(const x of[.79,-1.1])box(.02,.6,.02,M.silver,x,.66,s*(HW+.004),.003);/* 側裙兩顆直立紅色爆閃燈：後輪前面、車廂最前緣；旁邊各一片橘色反光片 */
+    for(const[x,y,ry]of[[-1.165,.69,.795],[.865,.74,.63]]){box(.062,.16,.018,M.black,x,y,s*(HW+.004),.008);const o=box(.044,.135,.022,M.lens,x,y,s*(HW+.014),.01);lamp('PR',o,'#ff4020','#aab0b4',.4,[x,y,s*(HW+.1)],2.4);box(.04,.06,.014,M.orangeF,x,ry,s*(HW+.005),.005)}
     box(4.16,.012,.02,M.line,-1.22,2.37,s*HW,.003);
     /* 側面照明燈 */
     for(const x of[-.35,-2.35]){box(.2,.1,.05,M.chrome,x,2.5,s*(HW+.05),.015);const l=box(.18,.08,.02,M.chrome,x,2.48,s*(HW+.085),.008);l.rotation.x=s*.35;lamp('W',l,'#f4f8ff','#d3d9de',1.0,[x,2.46,s*(HW+.17)],5.2);L.at(-1).m.roughness=.1;rod([x,2.5,s*HW],[x,2.5,s*(HW+.04)],.02,M.black)}
@@ -638,7 +639,7 @@ window.V3D=(cv,get,done)=>{
   /* 一台車的燈：s 是燈的狀態。停好的車只要關一次 */
   function lamps(c,s,t){const n=s.bar.length,half=n/2,fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
     c.g.updateMatrixWorld();c.g.worldToLocal(cl.copy(cam.position));
-    for(const o of c.l){const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='PB'?s.lit&&(!fast||(t%810<330&&t%810%83<50)):k==='PD'?s.lit&&(!fast||(t%810<330?t%810%83<50:t%810>=405&&t%810<735&&(t%810-405)%83<50)):k==='P2'?s.lit&&(!fast||t%133<100):k==='W'?s.white:k==='H'||k==='T'?s.power||c.v:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
+    for(const o of c.l){const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='PB'||k==='PR'?s.lit&&(!fast||(t%810<330&&t%810%83<50)):k==='PD'?s.lit&&(!fast||(t%810<330?t%810%83<50:t%810>=405&&t%810<735&&(t%810-405)%83<50)):k==='P2'?s.lit&&(!fast||t%133<100):k==='W'?s.white:k==='H'||k==='T'?c===cars[cur]||c.v:k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):k]);
       if(k==='PD'&&on){const w=fast&&t%810>=405;if(o.w!==w){o.w=w;o.s.material.map=glowOf(w?WHT:RED);if(o.st)o.st.material.map=glowOf(w?WHT:RED,1)}} /* 前面兩顆：紅閃四下、白閃四下，照錄影 */
       if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?(o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
       if(on&&o.s){const v=o.s.position.copy(cl).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
