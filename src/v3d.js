@@ -289,13 +289,7 @@ function fire(){
   fText2('八德11','#ffe14a',.095,[2.968,2.1],-.62);
   /* ── 車頂警示燈：薄型 LED，架在紅色鋼管上 ── */
   both(s=>{rod([2.64,2.322,s*.6],[2.5,2.442,s*.6],.016,M.fire);rod([2.24,2.322,s*.6],[2.38,2.442,s*.6],.016,M.fire);box(.3,.018,.05,M.fire,2.44,2.447,s*.6,.006);for(const x of[2.64,2.24])box(.08,.02,.08,M.fire,x,2.341,s*.6,.006)});
-  {/* 直的長條燈：黑底座、透明燈罩、裡面一格一格的 LED 模組，前後都有 */
-    const X=2.44,Y=2.456,W=.86,D=.135,st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
-    slabY(st(W,D),Y,.022,M.black,X,.005);slabY(st(W-.03,D-.03,.08),Y+.02,.058,M.bowl,X,.002);slabY(st(W-.012,D-.012,.09),Y+.076,.014,M.black,X,.005);
-    const t=bead(3),n=12,sg=(W-.1)*2/n;
-    for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=bead(3,1);L.at(-1).dim=.8;o.material.roughness=.25}}
-    for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=bead(3,1);L.at(-1).dim=.8}
-    const cv=slabY(st(W,D),Y+.02,.06,M.cover,X,.003);cv.castShadow=false}
+  ledBar(2.44,2.456,.86,.135,12,3);
   CF=null;
   /* ── 駕駛艙和車身之間 ── */
   box(.14,1.5,1.7,M.dark,.9,1.3,0,0);both(s=>{box(.62,.05,.26,M.deck,1.42,.42,s*.84,.01);box(.62,.1,.03,M.silver,1.42,.42,s*.975,.01);box(.5,.32,.3,M.black,1.45,.6,s*.66,.04);cyl(.15,.16,M.black,1.66,.56,s*.86,'z')});
@@ -737,11 +731,13 @@ function wheelP(x,z){const r=.388,w=.265,s=Math.sign(z),h=w/2,g=new T.Group();g.
   for(let i=0;i<6;i++){const a=i/6*6.2832+.52;put(ex([[R*.1,-R*.1],[R*.56,-R*.085],[R*.56,R*.085],[R*.1,R*.1]]),a);for(const q of[1,-1])put(ex([[R*.5,q*-R*.03],[R*.56,q*R*.085],[R*.9,q*R*.36],[R*.965,q*R*.2],[R*.66,q*R*.02]]),a);put(ex([[R*.86,-R*.09],[R*.97,-R*.1],[R*.97,R*.1],[R*.86,R*.09]]),a+.5236)}
   const c=add(new T.CylinderGeometry(R*.17,R*.21,.035,32),M.rimK,0,0,s*h*.78,g);c.rotation.x=s*Math.PI/2;for(let i=0;i<6;i++){const a=i/6*6.2832+1.04;cyl(R*.045,.02,M.chrome,Math.cos(a)*R*.3,Math.sin(a)*R*.3,s*h*.78,'z',R*.045,6,g)}}
 /* 新式長條 LED 警燈：跟消防車同一款 */
-function ledBar(X,Y,W,D,n){const st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
+/* 中間一節是黑色的（喇叭網），照消防車正面照；兩邊各半排 LED */
+function ledBar(X,Y,W,D,n,B=2){const st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
   slabY(st(W,D),Y,.022,M.black,X,.005);slabY(st(W-.03,D-.03,.08),Y+.02,.058,M.bowl,X,.002);slabY(st(W-.012,D-.012,.09),Y+.076,.014,M.black,X,.005);
-  const t=bead(2),sg=(W-.1)*2/n;for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=bead(2,1);L.at(-1).dim=.8;o.material.roughness=.25}}
-  for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=bead(2,1);L.at(-1).dim=.8}
-  slabY(st(W,D),Y+.02,.06,M.cover,X,.003).castShadow=false}
+  const t=bead(B),c=W*.19,sg=(W-.1-c)*2/n;for(let i=0;i<n;i++){const k=Math.min(i,n-1-i),z=(i<n/2?1:-1)*(W-.1-sg*(k+.5));for(const q of[1,-1]){const o=box(.016,.05,sg-Math.min(.024,sg*.2),M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=bead(B,1);L.at(-1).dim=.8;o.material.roughness=.25}}
+  for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=bead(B,1);L.at(-1).dim=.8}
+  slabY(st(W,D),Y+.02,.06,M.cover,X,.003).castShadow=false;
+  {const e=.012,w=c-.01,T=D+e,P=[[T,w-.035],[T-.02,w],[-T+.02,w],[-T,w-.035],[-T,-w+.035],[-T+.02,-w],[T-.02,-w],[T,-w+.035]];slabY(P,Y-.004,.108,M.black,X,.008);for(const q of[1,-1]){box(.004,.05,(w-.05)*2,M.trim,X+q*(T+.001),Y+.045,0,0);for(let k=0;k<4;k++)box(.006,.004,(w-.05)*2,M.cladL||M.charL,X+q*(T+.002),Y+.027+k*.012,0,0)}}}
 function pick(){
   if(!M.pickR){M.pickR=new T.MeshPhysicalMaterial({color:'#b50c16',roughness:.33,metalness:.28,clearcoat:1,clearcoatRoughness:.06});/* 朝下的面照到的是地面，比較暗，稜線才看得出來 */M.pickR.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=mix(.34,1.06,smoothstep(-.4,.28,inverseTransformDirection(normal,viewMatrix).y));\n#include <opaque_fragment>')}}M.rimK=M.rimK||std('#15171a',.42,.35);M.clad=M.clad||std('#2b2e32',.62,.1);M.cladL=M.cladL||std('#3b3f44',.55,.15);
   SF=SFS.pick||(SFS.pick=pickSurf());const mat=M.pickR,ln=M.line,A=arcM(1.5,1,1.35),{U,Z,X,mp}=A;pickShell(mat);
@@ -859,8 +855,9 @@ window.V3D=(cv,get,done)=>{
   /* 車底的接地陰影 */
   const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:dotTex(128,(x,y)=>[0,0,0,255*grad([[0,.95],[.58,.65],[.97,0],[1,0]],Math.hypot(x,y))[0]]),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;sh.renderOrder=-8;sh.layers.set(1);
   const F=new T.Group();sc.add(F); /* 跟著出動的車走的東西：地上的紅光、側邊白光 */
-  /* 地面和車身的紅光：慢慢亮、慢慢暗，不跟著一閃一閃，大面積才不會快閃 */
-  const spill=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:dotTex(128,(x,y)=>[255,30,12,255*grad([[0,1],[.15,1],[.55,.45],[1,0]],Math.hypot(x,y))[0]]),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));spill.rotation.x=-Math.PI/2;spill.position.y=.004;spill.renderOrder=-7;spill.layers.set(1);F.add(spill);
+  /* 地上的紅光：每台車左右各一片，跟著車頂那一側的燈一起閃；車底下是暗的。
+     亮度壓在紅色閃光的門檻以下（GN 晚上、GD 白天），面積再大也不算快閃 */
+  const GN=.2,GD=.1,spG=new T.PlaneGeometry(1,1),spT=dotTex(256,(X,Y)=>{const x=Math.abs(X)*5.6,y=Math.abs(Y)*3.9,d=Math.hypot(Math.max(0,x-2.6),Math.max(0,y-.85)),sm=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};return[255,30,12,255*sm(0,.45,d)*(1-sm(.5,2.7,d))*sm(-1.1,1.1,Y*3.9)]}),spills=i=>[1,-1].map(q=>{const m=new T.Mesh(spG,new T.MeshBasicMaterial({map:spT,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(11.2*i.R/2.9,-7.8*q,1);m.position.set(i.cx,.0045,0);m.renderOrder=-7;m.visible=false;m.layers.set(1);return m});
   /* 側邊白光照在兩側地面上 */
   const poolT=xs=>dotTex(256,(X,Y)=>{let a=0;for(const x of xs)a+=grad([[0,.8],[.3,.46],[.65,.14],[1,0]],Math.hypot((X*.5-x/10)/.25,(.66-(Y+1)/2)*.75/.235))[0];return[212,226,255,255*Math.min(1,a)]},192);
   const pools=[1,-1].map(q=>{const m=new T.Mesh(new T.PlaneGeometry(10,6.4),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.y=q;m.position.set(0,.006,q*3.45);m.renderOrder=-6;m.visible=false;m.layers.set(1);F.add(m);return m});let wl=0;
@@ -878,7 +875,7 @@ window.V3D=(cv,get,done)=>{
   const SP=k=>({p:k==='duty'?route(SLOT[k],bend(SLOT[k])):route(SLOT[k]),hold:k==='duty'?0:-12.2-SLOT[k][0],peek:k==='duty'?0:-8.6-NOSE[k]-SLOT[k][0],clr:k==='duty'?c=>c.s<.35:c=>c.x<(cur==='duty'?-14:-9.5),s:0,v:0,a:0,off:false});
   const SHM=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   const car=k=>{if(!cars[k]){G=new T.Group();L=[];const i=({amb,duty,fire,pick}[k])(),b=bake(G,L),d=sh.clone();d.scale.set(i.R*2.25,WID[k],1);d.position.x=i.cx;d.layers.set(1);G.add(d);{const c=new T.Mesh(new T.BoxGeometry(i.R*2-(k==='fire'?.9:.5),.02,k==='fire'?1.9:1.62),SHM);c.position.set(i.cx,.72,0);c.castShadow=true;G.add(c)} /* 只拿來投影：輪拱的縫就不會在影子裡漏光 */
-    sc.add(G);cars[k]={g:G,l:L,i,...b,...SP(k)};put(cars[k]);setP(k)}return cars[k]};
+    sc.add(G);cars[k]={g:G,l:L,i,...b,...SP(k)};put(cars[k]);cars[k].gl=spills(i);G.add(...cars[k].gl);setP(k)}return cars[k]};
   function put(c){const[x,z,ry,st]=c.p.at(c.s);c.x=x;c.z=z;c.g.position.set(x,0,z);c.g.rotation.y=ry;c.body.rotation.z=Math.max(-.011,Math.min(.011,c.a*.0011));for(const w of c.wheels){w.sp.rotation.z=-c.s/w.r;if(w.front)w.st.rotation.y=Math.max(-.6,Math.min(.6,st))}}
   /* 影子：平常範圍小、比較細；有車在動的時候放大到車庫口，每格重畫 */
   const shade=wide=>{const r=wide?11:6,x=wide?-5:0,c=sun.shadow.camera;sun.position.set(x+5,9,6);sun.target.position.set(x,0,0);sun.target.updateMatrixWorld();Object.assign(c,{left:-r,right:r,top:r,bottom:-r});c.updateProjectionMatrix();rd.shadowMap.needsUpdate=true};sc.add(sun.target);
@@ -904,8 +901,8 @@ window.V3D=(cv,get,done)=>{
     if(auto){if(cur&&!moving&&!calm&&ready)goal.az-=dt*.16;const[a,p,d]=fin(),da=((a-a0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;place(a0+da*q,p0+(p-p0)*q,d0+(d-d0)*q)}}
   function view(k){[goal.az,goal.po]=V[k];auto=true}
   /* k：要開出來的車，空的＝全部回車庫；snap：不演，直接到定位 */
-  function show(k,snap){const A=k==='*';if(A)k='';if(k)car(k);if(k===cur&&A===all&&!snap)return;cur=k;all=A;auto=true;goal=k?{az:V.q[0],po:V.q[1]}:{az:HOME.az,po:HOME.po};sp=wl=0;pools.forEach(p=>p.visible=false);spill.visible=!!k;
-    if(k){info=cars[k].i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}spill.scale.set(info.R*3.1,6.2,1);spill.position.x=info.cx}
+  function show(k,snap){const A=k==='*';if(A)k='';if(k)car(k);if(k===cur&&A===all&&!snap)return;cur=k;all=A;auto=true;goal=k?{az:V.q[0],po:V.q[1]}:{az:HOME.az,po:HOME.po};sp=wl=0;pools.forEach(p=>p.visible=false);
+    if(k){info=cars[k].i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}}
     if(snap||!run||calm){for(const q in cars){const c=cars[q];c.s=q===cur?c.p.S:all?c.peek:0;c.v=c.a=0;put(c)}moving=false;shade(all);limit();jump()}else limit();gg=1;for(let i=0;i<12;i++)fitG()}
   /* 閃光門檻：WCAG 2.3.1 是同時閃的面積不超過 21824 平方 px。估的時候當作所有警示燈同時亮，
      gg 是光暈倍率，遠看放大到 GX，快超過 LIM 就縮；TAU 是多淡的紅還算閃光，照截圖實際量出來校準 */
@@ -920,6 +917,7 @@ window.V3D=(cv,get,done)=>{
   /* 一台車的燈：s 是燈的狀態。停好的車只要關一次 */
   function lamps(c,s,t){const n=s.bar.length,half=n/2,fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
     c.g.updateMatrixWorld();c.g.worldToLocal(cl.copy(cam.position));
+    c.gl.forEach((m,j)=>{let a=0;for(let i=0;i<half;i++)a+=s.bar[j?n-1-i:i]?1/half:0;m.visible=a>0;m.material.opacity=a*(isDay?GD:GN)});
     for(const o of c.l){if(o.led===undefined&&(o.led=!!(o.rd&&o.m.emissiveMap)))o.m.emissive.set('#fff'); /* 一格一格的 LED：燈芯發白、外圈才紅，顏色畫在貼圖上 */const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='PB'||k==='PR'?s.lit&&(!fast||(t%810<330&&t%810%83<50)):k==='PL'||k==='PM'?s.lit&&(!fast||((t%810<405)===(k==='PL')&&t%405<330&&t%405%83<50)):k==='PD'?s.lit&&(!fast||(t%810<330?t%810%83<50:t%810>=405&&t%810<735&&(t%810-405)%83<50)):k==='P2'?s.lit&&(!fast||t%133<100):k==='W'?s.white:k==='H'||k==='T'?c===cars[cur]||c.v||(!cur&&s.lit):k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):c!==cars.amb?(n===4?[0,0,1,2,3,3][k]:k):n===4?k:[0,half-1,half,n-1][k]]); /* 救護車四顆：外側對外側、內側對內側 */
       if(k==='PD'&&on){const w=fast&&t%810>=405;if(o.w!==w){o.w=w;o.s.material.map=glowOf(w?WHT:RED);if(o.st)o.st.material.map=glowOf(w?WHT:RED,1)}} /* 前面兩顆：紅閃四下、白閃四下，照錄影 */
       if(on!==o.on){o.on=on;if(o.mv)o.m.visible=on;o.m.emissiveIntensity=on?(o.led?1:o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?o.led?OFF:RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
@@ -929,7 +927,7 @@ window.V3D=(cv,get,done)=>{
     if(dt){if(!calm)drive(dt);look(dt)}oc.update();fitG();const s=get();if(all&&!s.lit)show(''); /* 燈一關，三台就退回車庫 */
     for(const k in cars){const c=cars[k],busy=c.v!==0;if(k===cur||!cur){lamps(c,s,t);c.off=false} /* 沒有車出去時，三台一起照按鍵亮 */else if(busy){lamps(c,ROLL,t);c.off=false}else if(!c.off){lamps(c,IDLE,t);c.off=true}}
     if(cur){const g=cars[cur].g;F.position.copy(g.position);F.rotation.y=g.rotation.y}
-    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.visible=false;if(!isDay)mir();rd.render(sc,cam)}
+    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});if(!isDay)mir();rd.render(sc,cam)}
   oc.addEventListener('start',()=>{auto=false});addEventListener('resize',()=>run&&size());
   /* 後勤車、勤務車的匾額：第一次開才做；鏡頭的高度也跟著放寬 */
   const PQ={duty:{x:0,y:0,z:.74,f:[1.962,1.962],cy:1.43,H:2.94},pick:{x:-.64,y:-.178,z:.52,f:[1.776,1.788],cy:1.36,H:2.77}},setP=k=>{const c=cars[k],p=PQ[k];if(!c||!p)return;if(p.on&&!c.q){plaque.ok=()=>{rd.shadowMap.needsUpdate=true};c.q=plaque(p);c.g.add(c.q);c.h0=[c.i.cy,c.i.H]}if(c.q){c.q.visible=!!p.on;[c.i.cy,c.i.H]=p.on?[p.cy,p.H]:c.h0}rd.shadowMap.needsUpdate=true};
