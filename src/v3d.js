@@ -530,18 +530,25 @@ function amb(){
   {const[m,k]=decalM('119','#c3141b',{font:'"Arial Black",Impact,"Arial Bold",Arial,sans-serif',sp:.16}),h=.56;stick(m,h*k*1.16,h,0,.42,mT,1)}
   {const[p]=mS(1.72,1.215);rod([p[0],p[1]+.02,p[2]-.02],[p[0]+.05,2.2,p[2]],.005,M.chrome);cyl(.015,.12,M.black,p[0],p[1]+.05,p[2]-.015)}
   /* ── 高頂前方的橢圓形大警示燈：一整個弧形罩子，上面紅、下面黑，邊緣貼著車頂收薄 ── */
-  {const yc=2.203,za=.615,yb=.112,rho=(z,y)=>(Math.abs(z/za)**2.3+Math.abs((y-yc)/yb)**2.1)**(1/2.2),dm=(z,y)=>{const[p,n]=mW(z,y),h=.012+.034*Math.sqrt(Math.max(0,1-rho(z,y)**2));return p.map((v,i)=>v+n[i]*h)},
+  {const yc=2.203,za=.615,yb=.112,rho=(z,y)=>(Math.abs(z/za)**2.3+Math.abs((y-yc)/yb)**2.1)**(1/2.2),dm=(z,y)=>{const[p,n]=mW(z,y),h=.008+.09*Math.sqrt(Math.max(0,1-rho(z,y)**2));return p.map((v,i)=>v+n[i]*h)},
       mD=(z,y)=>{const e=.004,k=rho(z,y),c=k>.985?.985/k:1,Z=z*c,Y=yc+(y-yc)*c,a=dm(Z-e,Y),b=dm(Z+e,Y),q=dm(Z,Y-e),d=dm(Z,Y+e),u=b.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-q[i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)*(n[0]<0?-1:1);n=n.map(v=>v/l);return[dm(z,y),n]},
       el=(k,lo,hi,a,b)=>{let P=Array.from({length:160},(_,i)=>{const t=i/160*Math.PI*2,C=Math.cos(t),S=Math.sin(t);return[za*k*Math.sign(C)*Math.abs(C)**(2/2.3),yc+yb*k*Math.sign(S)*Math.abs(S)**(2/2.1)]});P=clipH(clipH(P,1,lo,1),1,hi,0);return clipH(clipH(P,0,a,1),0,b,0)},ys=2.122;
-    one(el(1.04,0,9,-9,9),mW,M.black,{d0:.001,d:.006,b:.003,r:0,g:.015});
+    one(el(1.045,0,9,-9,9),mW,M.black,{d0:.001,d:.016,b:.007,r:0,g:.03});
     one(el(1,0,ys,-9,9),mD,M.glossK,{d0:0,r:0,g:.02});one(el(1,ys-.004,ys+.003,-9,9),mD,M.chrome,{d0:.0012,r:0,g:.02});
     /* 罩子平常是暗紅色。裡面四顆扁六角形燈組，跟警報器那頁同一款：一格一格的燈珠，亮起來黃白色，外圍一圈橘紅暈 */
-    {const dm0=std('#720911',.2,0,{envMapIntensity:1.4});for(const[a,b]of[[.22,9],[0,.22],[-.22,0],[-9,-.22]])one(el(1,ys+.003,9,a,b),mD,dm0,{d0:0,r:0,g:.018})}
-    const hx=lit=>canvasTex(512,176,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.beginPath();[[2,88],[66,3],[446,3],[510,88],[446,173],[66,173]].forEach((q,k)=>k?c.lineTo(...q):c.moveTo(...q));c.closePath();if(lit){const g=c.createRadialGradient(256,88,20,256,88,256);g.addColorStop(0,'#fff6c4');g.addColorStop(.6,'#ffe98a');g.addColorStop(1,'#ffc94a');c.fillStyle=g}else c.fillStyle='#8a1220';c.fill();
-        [8,9,10,9,8].forEach((n,r)=>{for(let k=0;k<n;k++){const x=256+(k-(n-1)/2)*42,y=88+(r-2)*32,d=Math.hypot(x-256,(y-88)*1.6)/230;c.fillStyle=lit?(d<.5?'#ffffff':d<.8?'#fffbe6':'#fff3bf'):'#b01c2a';c.beginPath();c.roundRect(x-17,y-12.5,34,25,9);c.fill()}})}),
-      gl=canvasTex(256,128,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.save();c.scale(1,.5);const g=c.createRadialGradient(128,128,20,128,128,126);g.addColorStop(0,'rgba(255,165,70,1)');g.addColorStop(.38,'rgba(255,95,32,1)');g.addColorStop(.58,'rgba(255,40,16,.72)');g.addColorStop(.8,'rgba(255,24,12,.26)');g.addColorStop(1,'rgba(255,20,10,0)');c.fillStyle=g;c.fillRect(0,0,256,256);c.restore()}),hx0=hx(0),hx1=hx(1);
-    [.386,.122,-.122,-.386].forEach((zc,i)=>{const y0=2.195,[p,n]=mD(zc,y0),a=stick(new T.MeshBasicMaterial(),.44,.2,zc,y0,mD,1,.0022);lamp(i,a,RED,'#000000',0,0);let q=L.at(-1);q.rd=false;q.pw=.85;Object.assign(q.m,{roughness:1,envMapIntensity:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,map:gl,emissiveMap:gl,toneMapped:false});q.m.emissive.set('#ffffff');
-      const o=stick(new T.MeshBasicMaterial(),.21,.073,zc,y0,mD,1,.0046);lamp(i,o,'#ff3a14','#8c8c8c',.42,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc]);q=L.at(-1);q.rd=false;q.pw=1;q.dim=.5;Object.assign(q.m,{roughness:.5,metalness:1,map:hx0,emissiveMap:hx1,alphaTest:.5,toneMapped:false});q.m.emissive.set('#ffffff')});
+    /* 罩子是半透明的深紅色，裡面看得到底板和燈組 */
+    one(el(.955,ys+.006,9,-9,9),mW,std('#3d070d',.5,.2),{d0:.0178,r:0,g:.03});
+    {const dm0=new T.MeshPhysicalMaterial({color:'#6a0a12',roughness:.07,transparent:true,opacity:.6,depthWrite:false,clearcoat:1,clearcoatRoughness:.04});for(const[a,b]of[[.22,9],[0,.22],[-.22,0],[-9,-.22]]){const o=one(el(1,ys+.003,9,a,b),mD,dm0,{d0:0,r:0,g:.018});o.renderOrder=1;o.castShadow=false}}
+    const hx=lit=>canvasTex(512,176,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.beginPath();[[2,88],[66,3],[446,3],[510,88],[446,173],[66,173]].forEach((q,k)=>k?c.lineTo(...q):c.moveTo(...q));c.closePath();if(lit){const g=c.createRadialGradient(256,88,20,256,88,256);g.addColorStop(0,'#ffd873');g.addColorStop(.6,'#ffb640');g.addColorStop(1,'#ff8a24');c.fillStyle=g}else c.fillStyle='#8a1220';c.fill();
+        [8,9,10,9,8].forEach((n,r)=>{for(let k=0;k<n;k++){const x=256+(k-(n-1)/2)*42,y=88+(r-2)*32,d=Math.hypot(x-256,(y-88)*1.6)/230;c.fillStyle=lit?(d<.5?'#fffef4':d<.8?'#fff8d8':'#ffeeb0'):'#b01c2a';c.beginPath();c.roundRect(x-17,y-12.5,34,25,9);c.fill()}})}),
+      gl=canvasTex(256,128,(c,w,hh)=>{c.clearRect(0,0,w,hh);c.save();c.scale(1,.5);const g=c.createRadialGradient(128,128,20,128,128,126);g.addColorStop(0,'rgba(255,60,40,1)');g.addColorStop(.38,'rgba(255,40,34,1)');g.addColorStop(.58,'rgba(255,26,20,.62)');g.addColorStop(.8,'rgba(255,18,12,.2)');g.addColorStop(1,'rgba(255,20,10,0)');c.fillStyle=g;c.fillRect(0,0,256,256);c.restore()}),hx0=hx(0),hx1=hx(1);
+    [.375,.125,-.125,-.375].forEach((zc,i)=>{const y0=2.192,[p,n]=mD(zc,y0);
+      /* 燈座立在底板上，離罩子還有一段，轉動時看得出在裡面 */
+      one([[-.108,0],[-.082,-.041],[.082,-.041],[.108,0],[.082,.041],[-.082,.041]].map(([a,b])=>[zc+a,y0+b]),mW,M.black,{d0:.0185,d:.016,b:.003,r:.004,g:.03});
+      {const m=std('#8c8c8c',.5,1,{map:hx0,alphaTest:.5});stick(m,.2,.07,zc,y0,mW,1,.036)}
+      /* 亮的那層也在裡面，但畫在罩子之後，光才透得出來；外圍一小圈紅 */
+      const on=(w,hh,off,tx,pw,ro,sz)=>{const o=stick(new T.MeshBasicMaterial(),w,hh,zc,y0,mW,1,off);o.renderOrder=ro;lamp(i,o,sz?'#ff2a10':RED,'#000000',sz||0,sz?[p[0]+n[0]*.05,p[1]+n[1]*.05,zc]:0);const q=L.at(-1);q.rd=false;q.pw=pw;q.dim=.45;q.mv=true;Object.assign(q.m,{roughness:1,transparent:true,depthWrite:false,blending:T.AdditiveBlending,map:tx,emissiveMap:tx,toneMapped:false});q.m.emissive.set('#ffffff')};
+      on(.36,.17,.0362,gl,.8,2);on(.2,.07,.0366,hx1,1,3,.4)});
     for(const[z,y]of[[.225,2.296],[-.225,2.296],[.555,2.222],[-.555,2.222]])one(disc2(z,y,.0065,16),mD,M.chrome,{d0:.001,d:.004,b:.002,r:0,g:.02});
     for(const z of[-.32,0,.32])one(disc2(z,2.107,.0075,16),mD,M.chrome,{d0:.001,d:.004,b:.002,r:0,g:.02});
     const wt=(t,c2,h,z,y,o)=>{const[m,k]=decalM(t,c2,o);stick(m,h*k*1.38,h,z,y,mW,-1)};wt('松山媽祖','#c3141b',.112,-.105,1.985,{sp:.18});stick(picM(dT),.185,.134,.47,1.985,mW,-1);wt('八德91','#f0b41c',.05,.5,1.808)}
@@ -801,7 +808,7 @@ window.V3D=(cv,get,done)=>{
     c.g.updateMatrixWorld();c.g.worldToLocal(cl.copy(cam.position));
     for(const o of c.l){const k=o.key,on=!!(k==='O'||k==='I'?s.lit&&(!fast||((t%480<240)===(k==='O')&&t%120<70)):k==='PB'||k==='PR'?s.lit&&(!fast||(t%810<330&&t%810%83<50)):k==='PL'||k==='PM'?s.lit&&(!fast||((t%810<405)===(k==='PL')&&t%405<330&&t%405%83<50)):k==='PD'?s.lit&&(!fast||(t%810<330?t%810%83<50:t%810>=405&&t%810<735&&(t%810-405)%83<50)):k==='P2'?s.lit&&(!fast||t%133<100):k==='W'?s.white:k==='H'||k==='T'?c===cars[cur]||c.v||(!cur&&s.lit):k==='L'?s.left:k==='R'?s.right:k==='A'?s.bar.some((v,i)=>v&&i<half):k==='B'?s.bar.some((v,i)=>v&&i>=half):s.bar[k.n?Math.floor(k.i*n/k.n):c!==cars.amb?(n===4?[0,0,1,2,3,3][k]:k):n===4?k:[0,half-1,half,n-1][k]]); /* 救護車四顆：外側對外側、內側對內側 */
       if(k==='PD'&&on){const w=fast&&t%810>=405;if(o.w!==w){o.w=w;o.s.material.map=glowOf(w?WHT:RED);if(o.st)o.st.material.map=glowOf(w?WHT:RED,1)}} /* 前面兩顆：紅閃四下、白閃四下，照錄影 */
-      if(on!==o.on){o.on=on;o.m.emissiveIntensity=on?(o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
+      if(on!==o.on){o.on=on;if(o.mv)o.m.visible=on;o.m.emissiveIntensity=on?(o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
       if(on&&o.s){const v=o.s.position.copy(cl).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
         o.s.material.opacity=a*(o.dim||1);v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.35,z*.1,1);o.st.material.opacity=a*.8}}}}
   function frame(t){if(!run)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;
