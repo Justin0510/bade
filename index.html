@@ -3,8 +3,8 @@
 <title>八德出勤模擬器</title>
 <meta name="description" content="模擬用，非真實派遣・含閃光">
 <meta property="og:title" content="八德出勤模擬器"><meta property="og:description" content="模擬用，非真實派遣・含閃光"><meta property="og:type" content="website"><meta property="og:url" content="https://justin0510.github.io/bade/"><meta property="og:image" content="https://justin0510.github.io/bade/thumb.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#17181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="八德出勤">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="八德出勤模擬器">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest?v=85">
 <style>html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,input *{-webkit-user-select:text;user-select:text}html.sir,html.sir body{background:#23272c}
 /* 加到主畫面時，網頁會延伸到時間列底下：分頁列自己留出那一段並固定在最上面，不會滑進去變模糊 */
 nav{position:sticky;top:0;z-index:5;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -767,7 +767,7 @@ let addEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();add
       a:[['用 Chrome 打開這個網頁',''],['點右上角的「⋮」',VD],['點「加到主畫面」或「安裝應用程式」',AD],['按「安裝」或「新增」',OK]]};
   const open=()=>{let k=and?'a':'i';document.body.insertAdjacentHTML('beforeend','<div id="inst" role="dialog" aria-modal="true" aria-labelledby="in-h"><div class="cd"><h2 id="in-h">放到手機主畫面</h2><p></p><div class="ex"></div><div class="sg"><button data-k="i">iPhone</button><button data-k="a">Android</button></div><ol></ol><button class="ok">知道了</button></div></div>');
     const d=$('inst'),q=x=>d.querySelector(x),draw=()=>{d.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));q('ol').innerHTML=ST[k].map(([t,i])=>`<li><span>${t}</span><span style="white-space:nowrap">${i}</span></li>`).join('')};
-    q('p').textContent=own?'你現在就是從主畫面打開的。下面是教別人加的步驟。':'加好之後，主畫面會有「八德出勤」的圖示，點一下就全螢幕打開，跟 App 一樣。';
+    q('p').textContent=own?'你現在就是從主畫面打開的。下面是教別人加的步驟。':'加好之後，主畫面會有「八德出勤模擬器」的圖示，點一下就全螢幕打開，跟 App 一樣。';
     if(line)q('.ex').innerHTML='<p>你現在是在 LINE 裡面看，要先換到手機的瀏覽器才加得進去。</p><a class="go" href="'+location.pathname+'?openExternalBrowser=1#install">換到瀏覽器打開</a>';
     else if(other)q('.ex').innerHTML='<p>你現在是在別的 App 裡面看，先點角落的「⋯」，選「用瀏覽器開啟」，再照下面做。</p>';
     else if(addEv&&!own){q('.ex').innerHTML='<button class="go">直接加到主畫面</button>';q('.go').onclick=async()=>{const e=addEv;addEv=null;e.prompt();await e.userChoice;close()}}
@@ -781,7 +781,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270102-84';
+(()=>{const VER='20270102-85';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
