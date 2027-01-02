@@ -45,6 +45,9 @@ function bx(k,x0,y0,z0,x1,y1,z1,col,f='FLRTD',opt={}){const X=x1-x0,Y=y1-y0,Z=z1
 function pole(k,x,z,y0,y1,r,col,n=10){for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,A=[x+r*Math.sin(a),y0,z+r*Math.cos(a)],C=[x+r*Math.sin(b),y0,z+r*Math.cos(b)];quad(k,A,sub(C,A),[0,y1-y0,0],col,{st:1.5})}}
 function tube(k,a,b,r,col,n=6,o={}){const d=norm(sub(b,a)),q=norm(cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0])),w=cross(d,q),at=(t,c)=>a.map((v,i)=>v+r*(q[i]*Math.cos(t)+w[i]*Math.sin(t)));for(let i=0;i<n;i++){const A=at(i/n*6.2832),C=at((i+1)/n*6.2832);quad(k,A,sub(C,A),sub(b,a),col,{st:3,...o})}}
 
+function horn(y,z){const X0=FX+.06,X1=FX+.26,n=20,P=(x,r,t)=>[x,y+r*Math.sin(t),z-r*Math.cos(t)],sh=(c,k)=>'#'+c.map(v=>Math.round(Math.min(255,v*k)).toString(16).padStart(2,'0')).join('');tube('flat',[FX,y,z],[X0+.02,y,z],.034,'#4a4c4f',10);bx('flat',FX,y-.07,z-.03,FX+.02,y+.07,z+.03,'#5b5e61','FLRTD',{st:2});
+  for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,k=.62+.38*Math.sin(a),e=(r0,x0,r1,x1,c,f)=>{const A=P(x0,r0,a),B2=P(x0,r0,b),C=P(x1,r1,a),D=P(x1,r1,b);f?(tri('flat',A,D,B2,c),tri('flat',A,C,D,c)):(tri('flat',A,B2,D,c),tri('flat',A,D,C,c))};e(.036,X0,.062,X0+.12,sh([104,106,108],k));e(.062,X0+.12,.118,X1,sh([104,106,108],k));e(.118,X1,.1,X1-.03,sh([70,71,73],1.25-k*.5),0);e(.1,X1-.03,.03,X1-.1,sh([34,35,37],1.3-k*.6),0);tri('flat',[X1-.1,y,z],P(X1-.1,.03,a),P(X1-.1,.03,b),'#0e0f10')}}
+
 /* ── 貼圖 ── */
 const cv=(w,h,f,o={})=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(o.rep)t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 /* 可以無縫接的雜訊；amp 是深淺幅度 */
@@ -89,15 +92,23 @@ function station(){
   const pil=(z0,z1,end)=>{const x0=FX-.95;quad(W,[FX,1.35,z1],[0,0,z0-z1],[0,YC-1.35,0],'#dedcd3',{st:.5});for(const[o,u]of[[[x0,1.35,z1],[.95,0,0]],[[FX,1.35,z0],[-.95,0,0]]])quad(W,o,u,[0,YC-1.35,0],'#e6e6e0',end&&u[0]>0?{st:.6}:{in:.72,st:.6});
     const w=z1-z0;quad('chev',[FX+.03,0,z1+.03],[0,0,-w-.06],[0,1.35,0],'#fff',{uv:[0,0,1,1],st:.5});quad('chev',[x0,0,z1+.03],[.98,0,0],[0,1.35,0],'#fff',{uv:[0,0,.5,1],st:.5});quad('chev',[FX+.03,0,z0-.03],[-.98,0,0],[0,1.35,0],'#fff',{uv:[.5,0,1,1],st:.5});quad('flat',[x0,1.35,z1+.03],[.98,0,0],[0,0,-w-.06],'#c9a21a',{st:2})};
   pil(4.95,6,1);pil(-3.1,-2);
-  bx('flat',FX,1.75,5.15,FX+.03,2.45,5.75,'#2f8f5a','FLRT');bx('flat',FX+.03,1.9,5.25,FX+.04,2.3,5.65,'#dfe9df','F');bx('flat',FX,2.35,-2.35,FX+.03,2.55,-2.05,'#b3262a','F');bx('flat',FX,1.7,-2.95,FX+.05,2.25,-2.7,'#d8c27a','FLRT');bx('flat',FX,1.7,-2.4,FX+.05,2.25,-2.15,'#d8c27a','FLRT');bx('flat',FX+.0,0,-3.32,FX+.14,1.15,-3.16,'#d9a514','FLRT');
-  for(const z of[5.0,-7.45,-3.2]){pole('flat',FX+.12,z,3.0,3.05,.05,'#333',8);tube('flat',[FX+.0,3.03,z],[FX+.34,3.0,z],.07,'#3a3d40',14);for(let i=0;i<14;i++){const a=i/14*6.2832,b=(i+1)/14*6.2832,c=[FX+.335,3.0,z],q=(t,r)=>[c[0],c[1]+r*Math.sin(t),c[2]-r*Math.cos(t)];tri('flat',c,q(a,.07),q(b,.07),'#17181a')}} /* 擴音喇叭 */
+  bx('flat',FX,1.75,5.15,FX+.03,2.45,5.75,'#2f8f5a','FLRT');bx('flat',FX+.03,1.9,5.25,FX+.04,2.3,5.65,'#dfe9df','F');bx('flat',FX,1.5,-2.89,FX+.02,1.94,-2.21,'#5d4517','FLRTD',{st:2});bx('flat',FX,2.06,-2.71,FX+.012,2.28,-2.39,'#c8c6c0','FLRTD',{st:2});bx('flat',FX+.0,0,-3.32,FX+.14,1.15,-3.16,'#d9a514','FLRT');
+  for(const[y,z]of[[2.78,5.1],[2.12,-7.52],[2.78,-2.12]])horn(y,z); /* 擴音喇叭 */
   bx('flat',FX+.0,2.9,5.55,FX+.12,3.12,5.72,'#c21d1d','FLRTD'); /* 紅色警示燈 */
-  /* 右邊：門面玻璃、褐色框、粉紅磨石牆 */
-  const a=-7.3,b=-10.35,G0=FX-.02;quad('stuc',[FX,0,a],[0,0,-.38],[0,YC,0],'#8d7468',{st:.5});quad('stuc',[FX,0,b],[0,0,Z1-b],[0,YC,0],'#a88c80',{st:.5});quad('stuc',[FX-.95,0,a],[.95,0,0],[0,YC,0],'#a88c80',{in:.5});
-  quad('pane',[G0,0,a-.38],[0,0,b-a+.38],[0,YC,0],'#6e6257',{st:.5});for(const y of[0,.75,1.55,2.3,3.15,YC-.06])bx(W,G0,y,b,FX+.05,y+.055,a-.38,'#9a8a7c','FTD',{st:.8});for(const z of[a-.42,b+.04])bx(W,G0,0,z-.04,FX+.06,YC,z+.04,'#9a8a7c','FLR',{st:1});
-  bx(W,FX+.02,0,b+.1,FX+.5,.5,a-.5,'#6a4a35','FLR',{st:.6});for(const y of[.1,.22,.34])bx(W,FX+.5,y,b+.1,FX+.52,y+.07,a-.5,'#8a6145','F',{st:.6}); /* 木花台 */
-  for(let i=0;i<46;i++){const z=b+.2+rnd()*2.3,x=FX+.1+rnd()*.35,y=.48+rnd()*.28,s=.12+rnd()*.12,t=rnd()*3;quad('leaf',[x,y,z],[Math.cos(t)*s,.02,Math.sin(t)*s],[.03,s*1.3,0],i%3?'#3f6b35':'#5a8242',{st:3})}
-  bx('flat',FX+.02,.85,-8.5,FX+.05,1.5,-8.05,'#e8e4da','F');bx('flat',FX+.02,.85,-9.2,FX+.05,1.42,-8.7,'#d9e4ea','F');bx('flat',FX+.02,.85,-10.05,FX+.05,1.5,-9.4,'#e7c9b0','F');bx('flat',FX+.05,1.12,-9.95,FX+.055,1.44,-9.5,'#b5403a','F');bx('flat',FX+.05,.95,-9.1,FX+.055,1.15,-8.8,'#3c6f9a','F');
+  /* 右邊：整片粉紅磨石牆，照祥祥拍的隊部門口做。字、隊徽、銅牌和公佈欄的圖在 v3d.js 貼 */
+  const a=-7.3;quad('stuc',[FX,0,a],[0,0,Z1-a],[0,YC,0],'#dcc0b2',{st:.3});quad('stuc',[FX-.95,0,a],[.95,0,0],[0,YC,0],'#b3988c',{in:.55,st:.5});
+  /* 公佈欄：白鋁框 */
+  {const y0=.91,y1=1.74,z0=-8.21,z1=-10.3,w='#eceef0',o={st:.5};bx(W,FX,y1-.055,z1,FX+.11,y1,z0,w,'FTDLR',o);bx(W,FX,y0,z1,FX+.12,y0+.06,z0,w,'FTDLR',o);for(const z of[z0-.045,z1])bx(W,FX,y0+.06,z,FX+.11,y1-.055,z+.045,w,'FLR',o);bx('flat',FX+.11,y0+.02,(z0+z1)/2-.02,FX+.13,y0+.04,(z0+z1)/2+.03,'#44484b','FLRTD',{st:2});quad('flat',[FX+.085,y0+.06,(z0+z1)/2+.006],[0,0,-.012],[0,y1-y0-.115,0],'#aeb4b6',{st:1})}
+  /* 三塊銅牌的厚度 */
+  for(const y of[1.57,1.145,.72])bx('flat',FX,y,-8.02,FX+.022,y+.4,-7.34,'#5d4517','FLRTD',{st:2});
+  /* 牆上的電線、管子、小盒子 */
+  const wire=(P,r=.009,c='#3a3330',n=9)=>{let q=null;for(let i=0;i<=n;i++){const t=i/n,e=P.length===3?P[0].map((v,k)=>v*(1-t)**2+2*P[1][k]*t*(1-t)+P[2][k]*t*t):P[0].map((v,k)=>v+(P[1][k]-v)*t),s=[FX+.016,e[0],e[1]];if(q)tube('flat',q,s,r,c,4);q=s}};
+  wire([[2.46,-7.3],[2.3,-7.7],[2.31,-8.25]]);wire([[2.31,-8.25],[1.85,-9.5],[2.5,-10.98]],.011);wire([[2.31,-8.25],[2.2,-8.28],[1.95,-8.45]]);wire([[1.95,-8.45],[1.8,-8.6],[1.76,-8.95]]);wire([[2.2,-7.3],[2.52,-7.72],[2.3,-8.2]],.006);wire([[1.8,-9.9],[1.86,-10.4],[2.12,-10.98]],.008);
+  for(const[z,y0,y1,c,r]of[[-10.72,2.35,YC,'#7d675e',.014],[-10.78,0,YC,'#a98f84',.02],[-10.93,0,2.3,'#9aa0a3',.035]])tube(W,[FX+.02,y0,z],[FX+.02,y1,z],r,c,6);
+  for(const[y,z]of[[.63,-7.42],[.4,-7.42]]){bx('flat',FX,y-.09,z-.05,FX+.05,y+.02,z+.05,'#d8d6cf','FLRTD',{st:2});bx('flat',FX,y+.02,z-.055,FX+.06,y+.1,z+.05,'#1d1e20','FLRTD',{st:2})}bx('flat',FX,2.2,-9.38,FX+.012,2.28,-9.28,'#d6c4b8','F',{st:2});
+  tube('flat',[FX,.84,-10.72],[FX+.1,.84,-10.72],.022,'#4b4642',8);tube('flat',[FX+.075,.84,-10.64],[FX+.075,.84,-10.86],.014,'#4b4642',6);tube('flat',[FX+.1,.86,-10.72],[FX+.1,.77,-10.72],.016,'#5a544e',6);
+  /* 監視器 */
+  tube('flat',[FX-.02,3.18,Z1],[FX+.1,3.18,Z1-.22],.018,'#8b9094',6);{const A=[FX+.02,3.33,Z1-.12],D=[FX+.3,3.24,Z1-.42];tube('flat',A,D,.062,'#c9ccce',10);tube('flat',D,D.map((v,k)=>v+(D[k]-A[k])*.02),.05,'#1a1c1e',10);tube('flat',[A[0],A[1]+.03,A[2]],D.map((v,k)=>v+(D[k]-A[k])*.1+(k===1?.035:0)),.05,'#dfe1e2',8)}
   /* 側面的粉紅牆 */
   quad('stuc',[FX,0,Z1],[-13.5,0,0],[0,YC,0],'#b59a8e',{st:.7});bx('flat',-19.0,.85,Z1-.1,-15.8,1.95,Z1,'#a9aeb0','RFBTD',{st:1});bx('flat',-18.86,.97,Z1-.11,-15.94,1.83,Z1-.1,'#20443a','R',{st:1});
   for(const[x,c]of[[-16.6,'#e6d6c8'],[-17.1,'#c9dcea'],[-17.6,'#ecd7d2']])bx('flat',x-.2,1.1,Z1-.12,x+.2,1.72,Z1-.11,c,'R',{st:1});tube(W,[FX-.12,0,Z1-.09],[FX-.12,YC,Z1-.09],.05,'#b09488',8);tube(W,[FX-.02,0,Z1-.13],[FX-.02,YC,Z1-.13],.045,'#70757a',8);
@@ -108,6 +119,12 @@ function station(){
   for(const x of[-15.4,-18.4,-21.4])bx(W,x-.16,ce-.34,-7.3,x+.16,ce,5,'#eef2f0','FBD',{in:.9,st:2});for(const z of[-2.55])bx(W,bw,ce-.3,z-.15,FX-.9,ce,z+.15,'#eef2f0','LRD',{in:.88,st:2});
   for(const[x,z]of[[-18.4,-2.55],[-22,-2.55],[-18.4,-6.6]])bx(W,x-.3,0,z-.3,x+.3,ce,z+.3,'#e9eeec','FBLR',{in:.96,st:1});
   for(const[x,z]of[[-18.4,-2.55]]){quad('chev',[x+.31,0,z+.31],[0,0,-.62],[0,1.2,0],'#fff',{uv:[0,0,1,1],in:.9})}
+  /* 右邊內牆：灰藍牆裙、窗、白板、冷氣、門 */
+  {const Z=-7.3,L=(x0,y0,x1,y1,d,c,f='LFBTD',o={})=>bx('flat',x0,y0,Z,x1,y1,Z+d,c,f,{in:.8,st:1,...o});L(bw,0,FX-.95,1.06,.006,'#727a88','L',{in:.92,st:.8});
+    for(const[x0,x1,y0,y1]of[[-16.62,-14.72,1.1,1.98],[-16.5,-14.7,2.6,3.45]]){L(x0,y0,x1,y1,.05,'#2b2624');const n=3,w=(x1-x0-.06)/n;for(let i=0;i<n;i++)L(x0+.05+w*i,y0+.05,x0+.01+w*(i+1),y1-.05,.056,['#161d21','#1c262b','#12181b'][i],'L',{in:.9})}L(-16.66,1.06,-14.68,1.1,.1,'#d9dcda');
+    L(-18.0,1.08,-16.78,1.86,.03,'#9ea4a6');L(-17.97,1.11,-16.81,1.83,.034,'#eef0ef','L',{in:.95});for(let i=0;i<16;i++){const x=-17.9+(i%8)*.13,y=1.2+(i>>3)*.33;L(x,y,x+.09,y+.12+rnd()*.1,.036,i%5===2?'#b8554c':'#aab0b3','L')}
+    for(const x of[-17.85,-19.75]){L(x,2.35,x+.82,2.92,.3,'#e4e6e2');L(x+.06,2.4,x+.56,2.87,.305,'#8f9593','L');for(let i=0;i<6;i++)L(x+.08,2.44+i*.07,x+.54,2.465+i*.07,.308,'#c9cdca','L');L(x+.05,2.3,x+.1,2.35,.28,'#55595b');L(x+.72,2.3,x+.77,2.35,.28,'#55595b')}
+    L(-20.0,0,-19.05,2.05,.03,'#c9ccc9');L(-19.95,0,-19.1,2.0,.034,'#3a4046','L');tube('flat',[-14.9,.86,Z+.07],[-18.0,.86,Z+.07],.02,'#59616b',6,{in:.8});for(const x of[-15,-16.5,-17.9])tube('flat',[x,.86,Z],[x,.86,Z+.07],.014,'#59616b',5,{in:.8})}
   for(const z of[3.4,.9,-1.2,-4.2,-5.9])for(const x of[-14.6,-16.9,-19.9,-22.9])bx('tube',x-.62,ce-.07,z-.06,x+.62,ce-.02,z+.06,'#fff','DLRF',{e:'#ffffff',ed:'#b9c2c6',st:2});
   /* 後牆：裝備櫃、高窗；左牆：鐵架 */
   for(let i=0;i<9;i++){const z=4.3-i*.72;bx(W,bw,0,z-.66,bw+.55,2.05,z,i%4===2?'#9fb3b8':'#c7cfd0','FLRT',{in:.78,st:1});bx('flat',bw+.55,.1,z-.35,bw+.57,1.95,z-.32,'#556064','F',{in:.5,st:2})}
@@ -116,6 +133,7 @@ function station(){
   for(let i=0;i<20;i++){const x=-23.6+(i%5)*.54,y=.29+(i/5|0)*.6,w=.3+rnd()*.15;bx('flat',x,y,4.5,x+w,y+.2+rnd()*.25,4.85,['#1d2022','#b3342c','#2b4f7a','#c99a2a','#565d60'][rnd()*5|0],'FRT',{in:.75,st:2})}
   for(let i=0;i<7;i++){const z=-4.1-i*.3;bx('flat',bw+.56,.75,z-.24,bw+.8,1.7,z,i%3?'#2a2d33':'#5a5230','FLRT',{in:.7,st:2});tube('flat',[bw+.6,1.85,z-.12],[bw+.78,1.85,z-.12],.11,i%2?'#e9e9e4':'#c93a2c',8,{in:.95})}
   bx(W,FX-.14,YC-.16,-7.3,FX+.004,YC+.005,4.95,'#e4e4dc','FDB',{in:.62,st:1}); /* 門楣 */
+  quad('mark',[-22,0,-6.72],[22+FX,0,0],[0,0,-.11],'#d99a22',{in:.75,st:1});
   quad('floor',[bw,.0,4.95],[FX-bw,0,0],[0,0,-12.25],'#b9c4c2',{in:.8,st:1});
 }
 
