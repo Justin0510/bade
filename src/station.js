@@ -34,7 +34,7 @@ const bat=k=>B[k]||(B[k]={p:[],u:[],n:[],d:[],i:[]});
 function quad(k,o,u,v,col,opt={}){if(opt.in&&k==='wall')k='inn';const b=bat(k),lu=Math.hypot(...u),lv=Math.hypot(...v),s=opt.st||.8,nu=Math.max(1,Math.min(90,Math.ceil(lu/s))),nv=Math.max(1,Math.min(90,Math.ceil(lv/s))),n=norm(cross(u,v)),c=lin(col),b0=b.p.length/3;
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=i/nu,t=j/nv,p=[o[0]+u[0]*a+v[0]*t,o[1]+u[1]*a+v[1]*t,o[2]+u[2]*a+v[2]*t];b.p.push(...p);
     if(opt.uv){const[x0,y0,x1,y1]=opt.uv;b.u.push(x0+(x1-x0)*a,y0+(y1-y0)*t)}else{const q=Math.abs(n[1])>.6?[p[0],p[2]]:Math.abs(n[0])>.6?[p[2],p[1]]:[p[0],p[1]];b.u.push(q[0]/3,q[1]/3)}
-    const pp=p.map((w,m)=>w+n[m]*.01),N=opt.e?lin(opt.e):night(pp,n,opt).map((w,m)=>w*c[m]),D=opt.ed?lin(opt.ed):day(pp,n,opt).map((w,m)=>w*c[m]),g=opt.g?opt.g(p):1,dd=k==='asph'?2.1:k==='conc'?1.15:1;b.n.push(...N.map(w=>w*g));b.d.push(...D.map(w=>w*g*dd))}
+    const pp=p.map((w,m)=>w+n[m]*.01),N=opt.e?lin(opt.e):night(pp,n,opt).map((w,m)=>w*c[m]*(opt.nt?opt.nt[m]:1)),D=opt.ed?lin(opt.ed):day(pp,n,opt).map((w,m)=>w*c[m]),g=opt.g?opt.g(p):1,dd=k==='asph'?2.1:k==='conc'?1.15:1;b.n.push(...N.map(w=>w*g));b.d.push(...D.map(w=>w*g*dd))}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=b0+j*(nu+1)+i,c2=a+nu+1;b.i.push(a,a+1,c2+1,a,c2+1,c2)}}
 /* 方塊：f 要畫哪幾面（F 前 +x、B 後、L 左 +z、R 右 -z、T 上、D 下） */
 function bx(k,x0,y0,z0,x1,y1,z1,col,f='FLRTD',opt={}){const X=x1-x0,Y=y1-y0,Z=z1-z0,o={st:1.2,...opt};
@@ -73,7 +73,7 @@ function station(){
   const P=[5.5,3,1.1,-1.4,-3.3,-5.9,-7.8,-10.4,-11.05];for(const z of P){bx(W,FX+.02,YB-.05,z-.055,FX+.16,YP+1.25,z+.055,POST,'FLRT',{st:1.3});bx(W,FX-1.3,YP,z-.05,FX-1.2,YP+1.25,z+.05,POST,'FBLR',{st:2});bx(W,FX-1.3,YP+1.15,z-.05,FX+.05,YP+1.25,z+.05,POST,'LRTD',{st:2})}
   for(const y of[YP+.6,YP+1.2])bx(W,FX+.03,y-.05,-11.1,FX+.15,y+.05,5.55,POST,'FTD',{st:1.5});bx(W,FX-1.3,YP+1.15,-11.1,FX-1.2,YP+1.25,5.55,POST,'FBTD',{st:2});
   /* 女兒牆：水漬 */
-  quad('stain',[FX+.1,YT-.05,Z0],[0,0,Z1-Z0],[0,YP-YT+.05,0],'#aeada8',{uv:[0,0,1,1]});quad('stain',[FX+.1,YT-.05,Z1],[-13.5,0,0],[0,YP-YT+.05,0],'#a5a49f',{uv:[0,0,.8,1]});quad(W,[FX+.1,YT-.05,Z0],[-.6,0,0],[0,YP-YT+.05,0],GREY);quad(W,[-27,YP,Z0],[13.6,0,0],[0,0,Z1-Z0],'#8b8a85',{st:3});quad(W,[-.5+FX,YT-.05,Z1],[.6,0,0],[0,0,17],'#777',{st:3});
+  quad('stain',[FX+.1,YT-.05,Z0],[0,0,Z1-Z0],[0,YP-YT+.05,0],'#aeada8',{uv:[0,0,1,1]});quad('stain',[FX+.1,YT-.05,Z1-.008],[-13.5,0,0],[0,YP-YT+.05,0],'#a5a49f',{uv:[0,0,.8,1]});quad(W,[FX+.1,YT-.05,Z0],[-.6,0,0],[0,YP-YT+.05,0],GREY);quad(W,[-27,YP,Z0],[13.6,0,0],[0,0,Z1-Z0],'#8b8a85',{st:3});quad(W,[-.5+FX,YT-.05,Z1],[.6,0,0],[0,0,17],'#777',{st:3});
   /* 屋頂：天線、水塔、旗 */
   for(const[x,z,h]of[[-15,-7.2,3.4],[-15.4,-8.4,2.6],[-16,-9,3],[-14.6,-9.6,2.3]]){pole(W,x,z,YP,YP+h,.018,'#555',5);for(const q of[.62,.8,.93])tube(W,[x,YP+h*q,z-.35],[x,YP+h*q,z+.35],.01,'#555',4)}
   pole(W,-16.2,-8.2,YP+.5,YP+1.9,.55,'#c9812e',18);pole(W,FX-.9,-10.6,YP,YP+4.2,.03,'#c8ccd0',6);
@@ -96,7 +96,7 @@ function station(){
   for(const[y,z]of[[2.78,5.1],[2.12,-7.52],[2.78,-2.12]])horn(y,z); /* 擴音喇叭 */
   bx('flat',FX+.0,2.9,5.55,FX+.12,3.12,5.72,'#c21d1d','FLRTD'); /* 紅色警示燈 */
   /* 右邊：整片粉紅磨石牆，照祥祥拍的隊部門口做。字、隊徽、銅牌和公佈欄的圖在 v3d.js 貼 */
-  const a=-7.3;quad('stuc',[FX,0,a],[0,0,Z1-a],[0,YC,0],'#dcc0b2',{st:.3});quad('stuc',[FX-.95,0,a],[.95,0,0],[0,YC,0],'#b3988c',{in:.55,st:.5});
+  const a=-7.3;quad('stuc',[FX,0,a],[0,0,Z1-a],[0,YC,0],'#dcc0b2',{st:.3});quad('stuc',[FX-.95,0,a],[.95,0,0],[0,YC,0],'#c4a89b',{in:.6,st:.4,nt:[1.25,.8,.66]});
   /* 公佈欄：白鋁框 */
   {const y0=.91,y1=1.74,z0=-8.21,z1=-10.3,w='#eceef0',o={st:.5};bx(W,FX,y1-.055,z1,FX+.11,y1,z0,w,'FTDLR',o);bx(W,FX,y0,z1,FX+.12,y0+.06,z0,w,'FTDLR',o);for(const z of[z0-.045,z1])bx(W,FX,y0+.06,z,FX+.11,y1-.055,z+.045,w,'FLR',o);bx('flat',FX+.11,y0+.02,(z0+z1)/2-.02,FX+.13,y0+.04,(z0+z1)/2+.03,'#44484b','FLRTD',{st:2});quad('flat',[FX+.085,y0+.06,(z0+z1)/2+.006],[0,0,-.012],[0,y1-y0-.115,0],'#aeb4b6',{st:1})}
   /* 三塊銅牌的厚度 */
@@ -115,21 +115,21 @@ function station(){
   bx('flat',FX-.16,2.25,Z1-.28,FX+.06,2.6,Z1-.06,'#8d9086','FBRTD');bx('flat',FX-.12,2.3,Z1-.29,FX+.07,2.46,Z1-.05,'#2f62b5','FR');for(let i=0;i<7;i++){const q=rnd()*.2;tube('flat',[FX-.1+q,2.25,Z1-.17],[FX-.02-q,1.55+rnd()*.4,Z1-.1-rnd()*.15],.011,'#1b1c1e',4)}
   /* ── 車庫裡面 ── */
   const I={in:1,st:1},bw=-24.5,ce=YC-.05;quad(W,[bw,0,5.05],[0,0,-12.4],[0,ce,0],'#dfe6e4',I);
-  quad(W,[FX-.95,0,5.0],[bw-FX+.95,0,0],[0,ce,0],'#e3e8e6',I);quad(W,[bw,0,-7.3],[FX-.9-bw,0,0],[0,ce,0],'#e3e8e6',I);quad(W,[bw,ce,-7.4],[FX-bw,0,0],[0,0,12.4],'#eef1ef',{in:.78,st:1.4});
+  quad(W,[FX-.95,0,5.0],[bw-FX+.95,0,0],[0,ce,0],'#e3e8e6',I);quad(W,[bw,0,-7.3],[FX-.95-bw,0,0],[0,ce,0],'#e3e8e6',I);quad(W,[bw,ce,-7.4],[FX-bw,0,0],[0,0,12.4],'#eef1ef',{in:.78,st:1.4});
   for(const x of[-15.4,-18.4,-21.4])bx(W,x-.16,ce-.34,-7.3,x+.16,ce,5,'#eef2f0','FBD',{in:.9,st:2});for(const z of[-2.55])bx(W,bw,ce-.3,z-.15,FX-.9,ce,z+.15,'#eef2f0','LRD',{in:.88,st:2});
   for(const[x,z]of[[-18.4,-2.55],[-22,-2.55],[-18.4,-6.6]])bx(W,x-.3,0,z-.3,x+.3,ce,z+.3,'#e9eeec','FBLR',{in:.96,st:1});
   for(const[x,z]of[[-18.4,-2.55]]){quad('chev',[x+.31,0,z+.31],[0,0,-.62],[0,1.2,0],'#fff',{uv:[0,0,1,1],in:.9})}
   /* 右邊內牆：灰藍牆裙、窗、白板、冷氣、門 */
   {const Z=-7.3,L=(x0,y0,x1,y1,d,c,f='LFBTD',o={})=>bx('flat',x0,y0,Z,x1,y1,Z+d,c,f,{in:.8,st:1,...o});L(bw,0,FX-.95,1.06,.006,'#727a88','L',{in:.92,st:.8});
     for(const[x0,x1,y0,y1]of[[-16.62,-14.72,1.1,1.98],[-16.5,-14.7,2.6,3.45]]){L(x0,y0,x1,y1,.05,'#2b2624');const n=3,w=(x1-x0-.06)/n;for(let i=0;i<n;i++)L(x0+.05+w*i,y0+.05,x0+.01+w*(i+1),y1-.05,.056,['#161d21','#1c262b','#12181b'][i],'L',{in:.9})}L(-16.66,1.06,-14.68,1.1,.1,'#d9dcda');
-    L(-18.0,1.08,-16.78,1.86,.03,'#9ea4a6');L(-17.97,1.11,-16.81,1.83,.034,'#eef0ef','L',{in:.95});for(let i=0;i<16;i++){const x=-17.9+(i%8)*.13,y=1.2+(i>>3)*.33;L(x,y,x+.09,y+.12+rnd()*.1,.036,i%5===2?'#b8554c':'#aab0b3','L')}
+    L(-18.0,1.08,-16.78,1.86,.03,'#9ea4a6');L(-17.97,1.11,-16.81,1.83,.034,'#eef0ef','L',{in:.95});for(let i=0;i<16;i++){const x=-17.9+(i%8)*.13,y=1.2+(i>>3)*.33;L(x,y,x+.09,y+.12+rnd()*.1,.043,i%5===2?'#b8554c':'#aab0b3','L')}
     for(const x of[-17.85,-19.75]){L(x,2.35,x+.82,2.92,.3,'#e4e6e2');L(x+.06,2.4,x+.56,2.87,.305,'#8f9593','L');for(let i=0;i<6;i++)L(x+.08,2.44+i*.07,x+.54,2.465+i*.07,.308,'#c9cdca','L');L(x+.05,2.3,x+.1,2.35,.28,'#55595b');L(x+.72,2.3,x+.77,2.35,.28,'#55595b')}
     L(-20.0,0,-19.05,2.05,.03,'#c9ccc9');L(-19.95,0,-19.1,2.0,.034,'#3a4046','L');tube('flat',[-14.9,.86,Z+.07],[-18.0,.86,Z+.07],.02,'#59616b',6,{in:.8});for(const x of[-15,-16.5,-17.9])tube('flat',[x,.86,Z],[x,.86,Z+.07],.014,'#59616b',5,{in:.8})}
   for(const z of[3.4,.9,-1.2,-4.2,-5.9])for(const x of[-14.6,-16.9,-19.9,-22.9])bx('tube',x-.62,ce-.07,z-.06,x+.62,ce-.02,z+.06,'#fff','DLRF',{e:'#ffffff',ed:'#b9c2c6',st:2});
   /* 後牆：裝備櫃、高窗；左牆：鐵架 */
   for(let i=0;i<9;i++){const z=4.3-i*.72;bx(W,bw,0,z-.66,bw+.55,2.05,z,i%4===2?'#9fb3b8':'#c7cfd0','FLRT',{in:.78,st:1});bx('flat',bw+.55,.1,z-.35,bw+.57,1.95,z-.32,'#556064','F',{in:.5,st:2})}
   bx('glass',bw,2.5,-6.6,bw+.03,3.5,-3.4,'#27424a','F',{in:.55,st:1});bx('glass',bw,2.5,.2,bw+.03,3.4,3.6,'#27424a','F',{in:.55,st:1});
-  for(const y of[.25,.85,1.45,2.05])bx('flat',-23.7,y,4.4,-20.9,y+.04,4.93,'#7d868a','FRTD',{in:.7,st:2});for(const x of[-23.7,-22.3,-20.95])bx('flat',x,0,4.4,x+.05,2.3,4.45,'#6f787c','FBR',{in:.7,st:2});
+  for(const y of[.25,.85,1.45,2.05])bx('flat',-23.7,y,4.4,-20.9,y+.04,4.93,'#7d868a','FRTD',{in:.7,st:2});for(const x of[-23.706,-22.3,-20.944])bx('flat',x,0,4.39,x+.05,2.3,4.44,'#6f787c','FBR',{in:.7,st:2});
   for(let i=0;i<20;i++){const x=-23.6+(i%5)*.54,y=.29+(i/5|0)*.6,w=.3+rnd()*.15;bx('flat',x,y,4.5,x+w,y+.2+rnd()*.25,4.85,['#1d2022','#b3342c','#2b4f7a','#c99a2a','#565d60'][rnd()*5|0],'FRT',{in:.75,st:2})}
   for(let i=0;i<7;i++){const z=-4.1-i*.3;bx('flat',bw+.56,.75,z-.24,bw+.8,1.7,z,i%3?'#2a2d33':'#5a5230','FLRT',{in:.7,st:2});tube('flat',[bw+.6,1.85,z-.12],[bw+.78,1.85,z-.12],.11,i%2?'#e9e9e4':'#c93a2c',8,{in:.95})}
   bx(W,FX-.14,YC-.16,-7.3,FX+.004,YC+.005,4.95,'#e4e4dc','FDB',{in:.62,st:1}); /* 門楣 */
@@ -159,7 +159,7 @@ function around(){
   bx(W,-26,0,6.1,-14.6,3.1,8.6,'#6d675e','FT',{st:1});
   const X=-14.2;quad(W,[X,0,24],[0,0,-15.4],[0,12.5,0],'#8b8377',{st:1.2});quad(W,[X,0,8.6],[-14,0,0],[0,12.5,0],'#77706a',{st:1.6});bx(W,X-14,12.5,8.5,X+.25,12.9,24.1,'#7f786d','FRTD',{st:2});
   for(let f=0;f<3;f++)for(let i=0;i<5;i++){const z=22.8-i*3,y=4.3+f*2.75,l=rnd();bx(W,X,y-.1,z-2.05,X+.12,y+1.6,z+.05,'#a59d90','FTDLR',{st:2});bx('glass',X+.1,y,z-1.95,X+.14,y+1.5,z-.05,'#20282d','F',l<.22?{e:l<.1?'#e9c48a':'#cfd9d2',ed:'#2c353a',g:()=>.5}:{st:2});bx(W,X+.14,y,z-1.02,X+.17,y+1.5,z-.96,'#b8b4aa','F',{st:3});if(l>.7)bx(W,X,y-.75,z-1.2,X+.5,y-.2,z-.4,'#b9bab5','FLRTD',{st:2})}
-  bx('flat',X,3.0,9,X+.3,3.85,15.6,'#eeeade','FRTD',{e:'#dff0ee',ed:'#d8d6cc',st:2});bx('flat',X+.3,3.1,9.2,X+.31,3.2,15.4,'#2f8d8b','F',{e:'#2b8d90',ed:'#2f7f80',st:2});bx('flat',X,3.0,16.1,X+.3,3.85,23.6,'#8d2f2a','FRTD',{e:'#8f2c22',ed:'#9a3a32',st:2});bx('flat',X+.1,4.6,15.6,X+1.0,9.6,15.85,'#e8f4f2','FLRTD',{e:'#cfeeee',ed:'#dfe3de',st:2});
+  bx('flat',X,3.0,9,X+.3,3.85,15.6,'#eeeade','FRTD',{e:'#dff0ee',ed:'#d8d6cc',st:2});bx('flat',X+.3,3.1,9.2,X+.31,3.2,15.4,'#2f8d8b','F',{e:'#2b8d90',ed:'#2f7f80',st:2});bx('flat',X,3.0,16.1,X+.3,3.85,23.6,'#8d2f2a','FRTD',{e:'#8f2c22',ed:'#9a3a32',st:2});bx('flat',X+.1,4.6,15.63,X+1.0,9.6,15.88,'#e8f4f2','FLRTD',{e:'#cfeeee',ed:'#dfe3de',st:2});
   bx('shop',X-.4,0,9.2,X-.35,2.9,15.4,'#fff','F',{uv:[0,0,1,1],e:'#e9ddc2',ed:'#7f8487',st:3});for(let i=0;i<3;i++)bx('clap',X-.2,0,16.3+i*2.4,X-.15,2.9,18.5+i*2.4,'#8f9496','F',{st:1});
   /* 右鄰：空地、樹叢、後面的大牆 */
   quad(W,[-24,0,-16],[0,0,-30],[0,13,0],'#857c74',{st:1.6});quad(W,[-38,0,-16],[14,0,0].map(v=>v),[0,13,0],'#857c74',{st:3});bx(W,-24.2,13,-46,-23.9,13.4,-16,'#77706a','FT',{st:3});

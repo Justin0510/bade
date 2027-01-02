@@ -344,7 +344,7 @@ function down(k){
   if(held)return;const quiet=!TONE[POS[pos][0]],f=cur(),coast=back&&held==='';
   hold=null;if(pw&&k==='horn'&&!quiet){hold=pause();if(back)gen=TONE[POS[pos][0]](POS[pos][0]==='wail'?890:0)} /* 警笛還在往下滑時，滑完再接回原本的聲音 */
   hush();held=k;$(k).classList.add('dn');
-  if(k==='horn')lvl(hg,1.1);else{glide(quiet&&!coast?450:Math.max(450,f),TOP,quiet?.8:.05);lvl(og,.5)}
+  if(k==='horn')lvl(hg,1.1);else{glide(quiet&&!coast?TOP:Math.max(450,f),TOP,.05);lvl(og,.5)}
   back=0;
 }
 function up(){
@@ -648,7 +648,7 @@ function v3open(s){
   if(!s){bend();v3?.stop();if(v3was&&veh==='fire'){vehicle(v3was);fit()}v3was='';return}
   $('v3').style.top=document.querySelector('nav').offsetHeight+'px';v3was=veh==='pol'||veh==='neo'?veh:'';if(v3was)vehicle('fire');if(veh==='amb')v3k='amb';else if(v3k==='amb')v3k='fire';v3o='';v3a=false;v3fix();v3sync();scrollTo(0,0);
   const go=()=>{try{v3=v3||V3D($('v3c'),()=>({bar:LP.map(e=>e.classList.contains('l')),lit:barOn(),power:pw,white:v3w,left:v3b('aL'),right:v3b('aR')}),()=>{$('v3m').textContent='';$('v3c').classList.add('ok')});v3.size();v3.day(v3day);v3.plq(v3q);v3.show(v3o,1);if(v3on())v3.start()}catch(e){$('v3m').textContent='這台裝置沒辦法顯示 3D'}};
-  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-81';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
+  if(window.V3D)return go();$('v3m').textContent='3D 模型載入中…';const c=document.createElement('script');c.src='v3d.js?v=20270102-82';c.onload=go;c.onerror=()=>{c.remove();$('v3m').textContent='載入失敗，請檢查網路再點一次「3D 車輛」'};document.head.append(c)}
 /* 方向燈跟箭頭同拍：亮 0.4 秒、暗 0.4 秒 */
 const v3b=i=>{const e=$(i);if(!e.classList.contains('on'))return false;const a=e.getAnimations?.()[0];return((a?.currentTime??performance.now())%800)<400};
 $('v3dn').onclick=()=>{buzz(18);v3day=!v3day;$('v3dn').textContent=v3day?'切換夜間':'切換白天';v3?.day(v3day)};
@@ -661,7 +661,7 @@ all('#v3 [data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a,m=rmode();buzz
     b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();a()}});b.addEventListener('keyup',z)};
   const H=document.querySelector('.v3h'),S=document.querySelector('.v3s');let tp=0;
   hold(H,()=>{if(pw)return beep('chirp',H);down('horn');H.classList.add('dn')},()=>{H.classList.remove('dn');if(held==='horn')up();else if(bp&&bp.b===H)bend()});
-  /* 跟警報器那頁的警笛一樣：按住拉高，放開慢慢降。沒開電源時先暫時通電，降完再關 */
+  /* 跟警報器那頁的警笛一樣：一按就從最高音開始，放開往下滑。沒開電源時先暫時通電，滑完再關 */
   hold(S,()=>{if(held)return;clearTimeout(tp);if(!pw){stop();build();vol();pw=true;tp=-1;tog($('lb'),false);pos=0;light();show()}down('sir');S.classList.add('dn');v3sync()},
     ()=>{if(!S.classList.contains('dn'))return;S.classList.remove('dn');if(held==='sir')up();v3sync();if(tp)tp=setTimeout(()=>{tp=0;if(pw&&!held&&rmode()===''){off();tog($('lb'),true);show();v3sync()}},4100)})}
 if(!navigator.vibrate)all('#v3 button:not(.v3h):not(.v3s)').forEach(native);
@@ -700,7 +700,7 @@ const TOUR=[
   ['#dial','換警報聲','轉到想要的聲音。「待機」不會響，「手動」要按住警笛才響。左上可以開低頻模式。'],
   ['#rbw','遙控器','按下去會換成一支遙控器：勤務是燈加警報，警示只有燈，警笛只有聲音，汽笛要按住才響。'],
   ['.vk','音量','只管警報聲和警笛，喇叭、方向燈不受影響。一開始是 0%，轉一格是 10%，點右半邊大一格，點左半邊小一格。'],
-  ['.hold','喇叭、警笛','喇叭按住才響，開電源後會變成汽笛。警笛要先開電源：按住拉高，放開會慢慢降下來。'],
+  ['.hold','喇叭、警笛','喇叭按住才響，開電源後會變成汽笛。警笛要先開電源：一按就是高音，放開往下滑。'],
   ['#t3','3D 車輛','消防車、救護車、勤務車和後勤車的立體模型，可以用手指轉著看，警示燈會跟著一起閃。'],
   ['#tB','出動廣播','另一頁是出動廣播，點這裡就會切過去。接下來帶你看怎麼用。'],
   /* 第四格 b＝廣播頁，e＝廣播頁的救護 */
@@ -739,7 +739,7 @@ function boot(d){if(d?.f){mode=d.mode==='E'?'E':'F';Object.assign(M,d.M);F.forEa
 hot?.ready?hot.ready(boot):boot(hot?.data);
 </script><script>
 /* 自動換新版：GitHub 會讓手機把舊頁存十分鐘，所以打開時自己問一次版本。改版時 VER 和 version.txt 要一起改 */
-(()=>{const VER='20270102-81';
+(()=>{const VER='20270102-82';
   /* 兩個分頁最下面都寫版本，直接取 VER，不用另外改字 */
   const m=VER.match(/(\d{4})(\d\d)(\d\d)-(\d+)/),label=`版本 ${m[1]}.${m[2]}.${m[3]}-${m[4]}`;
   for(const e of[document.querySelector('#con .note'),document.querySelector('main.w')]){const d=document.createElement('div');d.className='ver';d.textContent=label;e.append(d)}
