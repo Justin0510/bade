@@ -14,14 +14,15 @@ const NOSE=[[2.16,.235],[2.32,.256],[2.42,.287],[2.49,.325],[2.534,.372],[2.559,
 const LOW=[[1.06,1.824],[.97,1.873],[.86,1.908],[.7,1.934],[.45,1.952],[.1,1.965],[-.5,1.973],[-1.2,1.972],[-1.85,1.962],[-2.2,1.95],[-2.33,1.934],[-2.4,1.9],[-2.445,1.83],[-2.5,1.69],[-2.55,1.52],[-2.588,1.34]];
 const HIGH=[[1.05,1.837],[.95,1.925],[.83,2.032],[.71,2.14],[.6,2.236],[.51,2.31],[.42,2.372],[.31,2.42],[.17,2.45],[-.05,2.468],[-.5,2.476],[-1.1,2.472],[-1.7,2.455],[-2.05,2.44],[-2.15,2.428],[-2.21,2.39],[-2.25,2.315],[-2.33,2.13],[-2.42,1.915],[-2.49,1.72],[-2.545,1.53],[-2.588,1.34]];
 const TAIL=[[-2.61,1.18],[-2.625,1.0],[-2.634,.82],[-2.638,.64],[-2.638,.48],[-2.63,.4],[-2.605,.335],[-2.55,.285],[-2.45,.255],[-2.3,.24]];
+export{mono,crom,sm,cl};
 /* 半寬隨高度：下擺微收、腰線最寬、窗線以上往內倒 */
 const WS=mono([[.18,.862],[.235,.896],[.29,.919],[.36,.934],[.48,.945],[.64,.951],[.8,.9525],[.95,.9515],[1.05,.949],[1.14,.9425],[1.22,.931],[1.3,.9115],[1.4,.889],[1.55,.855],[1.7,.8205],[1.84,.788],[1.95,.7625],[2.2,.7035],[2.5,.633]]);
 /* 車頭往後彎多少：z² 的係數隨高度變 */
 const KB=mono([[.2,.16],[.6,.135],[1.0,.13],[1.2,.155],[1.34,.2],[1.6,.18],[1.85,.16],[2.2,.155],[2.5,.15]]);
 export const crease=x=>1.071+(1.45-x)*.0155; /* 腰線高度 */
 
-export function vanSurf(top){
-  const prof=crom([...NOSE,...(top?HIGH:LOW),...TAIL],.012),n=prof.length;
+export function vanSurf(top,sp){ /* sp：別台車自己的輪廓和寬度 */
+  const prof=crom(sp?sp.P:[...NOSE,...(top?HIGH:LOW),...TAIL],.012),n=prof.length;
   /* 輪廓的有號距離先算成格子，再用雙三次內插，速度夠快、法線也平順 */
   const X0=-2.95,Y0=.02,S=.014,NX=417,NY=190,D=new Float32Array(NX*NY),CX=-.1,CY=.9;
   {const cell=new Map();
@@ -38,10 +39,13 @@ export function vanSurf(top){
   const W=(x,y)=>WS(y)-taper(x,y)+flare(x,y)-.005*sm(-.004,.007,y-crease(x))*sm(-2.62,-2.5,x);
   const R=(x,y)=>{if(x<-1.95){const a=sm(-2.3,-1.95,x),t=top?.06:.1;return .07*(1-a)+t*a}
     const t=x>2.2?.15:x>1.9?.11+(x-1.9)/.3*.04:x>1.62?.085+(x-1.62)/.28*.025:x>1.1?.07+(x-1.1)/.52*.015:x>.5?(top?.065:.07+(1.1-x)/.6*.035):top?.065:.105;return y<1.15?.2*(1-sm(.97,1.15,y))+t*sm(.97,1.15,y):t};
-  const f=(x,y,z)=>{const q=z*z,bx=x>.2?x+KB(y)*q:x<-1.6?x-.085*q*sm(-1.6,-2.2,x):x,by=y+.045*q*sm(1.25,1.6,y)*(1-sm(1.0,1.5,x)),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)};
+  if(sp)return solve(sp.W,sp.R,sp.bend);
+  return solve(W,R);
+  function solve(W,R,bend){
+  const f=bend?(x,y,z)=>{const[bx,by]=bend(x,y,z*z),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)}:(x,y,z)=>{const q=z*z,bx=x>.2?x+KB(y)*q:x<-1.6?x-.085*q*sm(-1.6,-2.2,x):x,by=y+.045*q*sm(1.25,1.6,y)*(1-sm(1.0,1.5,x)),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)};
   const N=(x,y,z)=>{const e=.0035,a=f(x+e,y,z)-f(x-e,y,z),b=f(x,y+e,z)-f(x,y-e,z),c=f(x,y,z+e)-f(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
   /* 從點沿方向找到曲面：先抓區間再用割線法 */
   const hit=(o,d,t0,t1)=>{const g=t=>f(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t);let a=t0,b=t1,fa=g(a),fb=g(b);if(fa>0)return a;if(fb<0)return b;let t=b;for(let i=0;i<26;i++){t=(a*fb-b*fa)/(fb-fa);if(i%3===2)t=(a+b)/2;const v=g(t);if(Math.abs(v)<2e-5)break;v<0?(a=t,fa=v):(b=t,fb=v)}return t};
   const zs=(x,y)=>hit([x,y,0],[0,0,1],0,1.05); /* 側面：給 x、y 找 z */
   const xf=(y,z)=>{const x=y<1.2?1.3:.0;return x+hit([x,y,z],[1,0,0],0,2.8-x)},xb=(y,z)=>-1.5-hit([-1.5,y,z],[-1,0,0],0,1.4),yt=(x,z)=>.7+hit([x,.7,z],[0,1,0],0,1.95);
-  return{prof,f,N,W,R,hit,zs,xf,xb,yt,KB}}
+  return{prof,f,N,W,R,hit,zs,xf,xb,yt,KB,bend}}}
