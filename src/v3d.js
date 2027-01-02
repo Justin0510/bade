@@ -122,8 +122,8 @@ const chevT=()=>canvasTex(128,256,(c,w,h)=>{c.fillStyle='#f3c60a';c.fillRect(0,0
 /* 警示燈條的一節：P 是俯視輪廓 (x,z)，從 y 往上拉 h */
 function slabY(P,y,h,m,X=0,b=.006){const S=new T.Shape(P.map(p=>new T.Vector2(p[0],-p[1]))),g=new T.ExtrudeGeometry(S,{depth:h-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:2});g.rotateX(-Math.PI/2);g.translate(X,y+b,0);return add(g,m)}
 /* LED 模組：一格兩排、每排四顆 */
-/* 亮的時候看得到一顆一顆燈珠：珠子亮、底暗 */
-let ledEC=null;const ledE=()=>ledEC||(ledEC=canvasTex(256,96,(c,w,hh)=>{c.fillStyle='#2a2a2a';c.fillRect(0,0,w,hh);for(let x=0;x<4;x++)for(let y=0;y<2;y++){const X=32+x*64,Y=25+y*46,g=c.createRadialGradient(X,Y,3,X,Y,27);g.addColorStop(0,'#fff');g.addColorStop(.5,'#fff');g.addColorStop(.75,'#8a8a8a');g.addColorStop(1,'#2a2a2a');c.fillStyle=g;c.fillRect(X-29,Y-22,58,44)}}));
+/* 一格 n 顆圓燈珠。lit：亮的時候珠子亮、底是暗的，才看得出一顆一顆 */
+const beadC={};const bead=(n,lit)=>beadC[n+(lit?'l':'')]||(beadC[n+(lit?'l':'')]=canvasTex(n*96,96,(c,w,hh)=>{c.fillStyle=lit?'#121212':'#7d858b';c.fillRect(0,0,w,hh);for(let x=0;x<n;x++){const X=48+x*96,g=c.createRadialGradient(X,48,4,X,48,45);if(lit){g.addColorStop(0,'#fff');g.addColorStop(.66,'#fff');g.addColorStop(.84,'#777');g.addColorStop(1,'#121212')}else{g.addColorStop(0,'#fff');g.addColorStop(.3,'#eef3f6');g.addColorStop(.62,'#9aa2a8');g.addColorStop(.86,'#f0f4f6');g.addColorStop(1,'#7d858b')}c.fillStyle=g;c.fillRect(X-47,1,94,94)}}));
 const ledT=()=>canvasTex(256,96,(c,w,hh)=>{c.fillStyle='#aab1b6';c.fillRect(0,0,w,hh);for(let x=0;x<4;x++)for(let y=0;y<2;y++){const X=32+x*64,Y=25+y*46,g=c.createRadialGradient(X,Y,2,X,Y,24);g.addColorStop(0,'#fff');g.addColorStop(.35,'#f4f8fa');g.addColorStop(.55,'#868e94');g.addColorStop(1,'#dfe5e9');c.fillStyle=g;c.fillRect(X-27,Y-20,54,40)}});
 /* 花紋鋁板 */
 const treadT=(a,b)=>canvasTex(128,128,c=>{c.fillStyle='#a4abb0';c.fillRect(0,0,128,128);for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.save();c.translate(16+x*32,16+y*32);c.rotate((x+y)&1?Math.PI/4:-Math.PI/4);c.fillStyle='#d9dee1';c.beginPath();c.ellipse(0,0,13,3.6,0,0,7);c.fill();c.fillStyle='#7d858b';c.beginPath();c.ellipse(1,3.4,11,1.5,0,0,7);c.fill();c.restore()}},[a,b]);
@@ -197,9 +197,9 @@ function fire(){
   {/* 直的長條燈：黑底座、透明燈罩、裡面一格一格的 LED 模組，前後都有 */
     const X=2.44,Y=2.456,W=.86,D=.135,st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
     slabY(st(W,D),Y,.022,M.black,X,.005);slabY(st(W-.03,D-.03,.08),Y+.02,.058,M.bowl,X,.002);slabY(st(W-.012,D-.012,.09),Y+.076,.014,M.black,X,.005);
-    const t=ledT(),n=12,sg=(W-.1)*2/n;
-    for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=ledE();L.at(-1).dim=.55;o.material.roughness=.25}}
-    for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=ledE();L.at(-1).dim=.55}
+    const t=bead(3),n=12,sg=(W-.1)*2/n;
+    for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=bead(3,1);L.at(-1).dim=.45;o.material.roughness=.25}}
+    for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=bead(3,1);L.at(-1).dim=.45}
     const cv=slabY(st(W,D),Y+.02,.06,M.cover,X,.003);cv.castShadow=false}
   CF=null;
   /* ── 駕駛艙和車身之間 ── */
@@ -444,7 +444,9 @@ function duty(){
   {const X0=.52,Y=2.005,D=.155,C=.07,half=(a,b)=>{const d=z=>z<=.56?D:D-(z-.56)/.13*(D-C);return[[d(a),a],[d(b),b],[-d(b),b],[-d(a),a]]},flip=P=>P.map(([x,z])=>[x,-z]).reverse(),full=g=>[[D+g,-.56],[D+g,.56],[C+g,.69+g],[-C-g,.69+g],[-D-g,.56],[-D-g,-.56],[-C-g,-.69-g],[C+g,-.69-g]];
     both(s=>{box(.22,.03,.12,M.black,X0,SF.yt(X0,.46)+.012,s*.46,.012);box(.12,.06,.06,M.black,X0,1.985,s*.46,.01)});
     slabY(full(.008),Y,.042,M.silver,X0,.006);slabY(full(-.008),Y+.04,.09,M.bowl,X0,.002);slabY(full(.006),Y+.128,.02,M.whiteN2,X0,.007);
-    const t=ribT();[[.575,.684],[.335,.545],[.115,.315]].forEach(([a,b],k)=>both(s=>{const P=half(a,b),o=slabY(s>0?P:flip(P),Y+.046,.08,M.red,X0,.008);lamp(s>0?k:5-k,o,RED,'#a3121a',.48,[X0+.02,Y+.085,s*(a+b)/2],1.3);o.material.map=t;o.material.roughness=.16}));
+    const t=ribT();[[.575,.684],[.335,.545],[.115,.315]].forEach(([a,b],k)=>both(s=>{const P=half(a,b),o=slabY(s>0?P:flip(P),Y+.046,.08,M.red,X0,.008);const K=s>0?k:5-k;lamp(K,o,RED,'#a3121a',0,0,1.3);o.material.map=t;o.material.roughness=.16;{const q=L.at(-1);q.rd=false;q.pw=.1}
+      /* 紅罩裡一顆一顆的 LED 燈組，前後都有，最外側那顆跟著斜角轉 */
+      for(const q of[1,-1])for(const[z,w,c]of k?[[a+(b-a)*.26,(b-a)*.4],[a+(b-a)*.74,(b-a)*.4]]:[[.622,.1,1]]){const e=box(.014,.056,w,M.red,X0+q*(c?.1185:D+.001),Y+.086,s*z,0);if(c)e.rotation.y=-q*s*Math.atan2(D-C,.13);lamp(K,e,RED,'#c8323a',q>0?.24:0,[X0+q*.17,Y+.086,s*z],1.5);const l=L.at(-1);l.dim=.45;e.material.map=bead(2);e.material.emissiveMap=bead(2,1);e.material.roughness=.25}}));
     both(s=>{for(const z of[.1,.325,.56]){const P=half(z-.007,z+.007).map(([x,q])=>[x+Math.sign(x)*.003,q]);slabY(s>0?P:flip(P),Y+.04,.09,M.silver,X0,.001)}});
     for(const s of[1,-1])for(let i=0;i<5;i++)box(.006,.008,.17,M.black,X0+s*(D-.004),Y+.055+i*.016,0,0)}
   /* ── 車尾：上掀門、大片後窗、牌照凹槽 ── */
@@ -535,8 +537,8 @@ function amb(){
     one(el(1,0,ys,-9,9),mD,M.glossK,{d0:0,r:0,g:.02});one(el(1,ys-.004,ys+.003,-9,9),mD,M.chrome,{d0:.0012,r:0,g:.02});
     /* 罩子平常是暗紅色；亮的時候是裡面的長方形燈組最亮，罩子只微微透紅 */
     [[.22,9],[0,.22],[-.22,0],[-9,-.22]].forEach(([a,b],i)=>{const o=one(el(1,ys+.003,9,a,b),mD,M.red,{d0:0,r:0,g:.018}),zc=[.33,.11,-.11,-.33][i],[p,n]=mD(zc,2.172);
-      lamp(i,o,RED,'#720911');let q=L.at(-1);q.rd=false;q.pw=.5;q.m.roughness=.07;q.m.envMapIntensity=1.4;
-      const k0=.096,e=.006*(i===0||i===3?1:0);one([[zc-k0,2.137],[zc+k0,2.137],[zc+k0,2.205-e],[zc-k0,2.205-e]],mD,M.red,{d0:.0009,r:.01,g:.018});lamp(i,G.children.at(-1),'#ff2a14','#7d0c14',.5,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc],4.5);q=L.at(-1);q.rd=true;q.m.toneMapped=false;q.m.roughness=.07});
+      lamp(i,o,RED,'#720911');let q=L.at(-1);q.rd=false;q.pw=.1;q.m.roughness=.07;q.m.envMapIntensity=1.4;
+      {const d=0,o=stick(new T.MeshBasicMaterial(),.192,.066,zc+d,2.172,mD,1,.0012),[p,n]=mD(zc+d,2.171);lamp(i,o,'#ff2a14','#a8222a',.46,[p[0]+n[0]*.06,p[1]+n[1]*.06,zc+d],4.5);q=L.at(-1);q.rd=true;q.dim=.55;q.m.toneMapped=false;q.m.roughness=.07;q.m.map=bead(3);q.m.emissiveMap=bead(3,1)}});
     for(const z of[-.32,0,.32])one(disc2(z,2.107,.0075,16),mD,M.chrome,{d0:.001,d:.004,b:.002,r:0,g:.02});
     const wt=(t,c2,h,z,y,o)=>{const[m,k]=decalM(t,c2,o);stick(m,h*k*1.38,h,z,y,mW,-1)};wt('松山媽祖','#c3141b',.112,-.105,1.985,{sp:.18});stick(picM(dT),.185,.134,.47,1.985,mW,-1);wt('八德91','#f0b41c',.05,.5,1.808)}
   /* ── 車尾：對開門 ── */
@@ -612,8 +614,8 @@ function wheelP(x,z){const r=.388,w=.265,s=Math.sign(z),h=w/2,g=new T.Group();g.
 /* 新式長條 LED 警燈：跟消防車同一款 */
 function ledBar(X,Y,W,D,n){const st=(w,d,r=.1)=>{const P=[];for(const[sx,sz]of[[1,1],[-1,1],[-1,-1],[1,-1]])for(let k=0;k<=6;k++){const a=k/6*Math.PI/2,c=sx*sz>0?[Math.cos(a),Math.sin(a)]:[Math.sin(a),Math.cos(a)];P.push([sx*(d-r*(1-c[0])),sz*(w-r*(1-c[1]))])}return P.reverse()};
   slabY(st(W,D),Y,.022,M.black,X,.005);slabY(st(W-.03,D-.03,.08),Y+.02,.058,M.bowl,X,.002);slabY(st(W-.012,D-.012,.09),Y+.076,.014,M.black,X,.005);
-  const t=ledT(),sg=(W-.1)*2/n;for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=ledE();L.at(-1).dim=.55;o.material.roughness=.25}}
-  for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=ledE();L.at(-1).dim=.55}
+  const t=bead(2),sg=(W-.1)*2/n;for(let i=0;i<n;i++){const z=W-.1-sg*(i+.5);for(const q of[1,-1]){const o=box(.016,.05,sg-.024,M.red,X+q*(D-.026),Y+.049,z,0);lamp({i,n},o,RED,'#dfe4e8',q>0?.24:0,[X+.19,Y+.05,z],1.5);o.material.map=t;o.material.emissiveMap=bead(2,1);L.at(-1).dim=.45;o.material.roughness=.25}}
+  for(const[z,i]of[[W-.04,0],[-W+.04,n-1]])for(const q of[1,0,-1]){const o=q?box(.016,.05,.095,M.red,X+q*.083,Y+.049,z-Math.sign(z)*.012,0):box(.11,.05,.016,M.red,X,Y+.049,z+Math.sign(z)*.014,0);if(q)o.rotation.y=q*Math.sign(z)*-.8;lamp({i,n},o,RED,'#dfe4e8',0,0,1.5);o.material.map=t;o.material.emissiveMap=bead(2,1);L.at(-1).dim=.45}
   slabY(st(W,D),Y+.02,.06,M.cover,X,.003).castShadow=false}
 function pick(){
   if(!M.pickR){M.pickR=new T.MeshPhysicalMaterial({color:'#b50c16',roughness:.33,metalness:.28,clearcoat:1,clearcoatRoughness:.06});/* 朝下的面照到的是地面，比較暗，稜線才看得出來 */M.pickR.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=mix(.34,1.06,smoothstep(-.4,.28,inverseTransformDirection(normal,viewMatrix).y));\n#include <opaque_fragment>')}}M.rimK=M.rimK||std('#15171a',.42,.35);M.clad=M.clad||std('#2b2e32',.62,.1);M.cladL=M.cladL||std('#3b3f44',.55,.15);
