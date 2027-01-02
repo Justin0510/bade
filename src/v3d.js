@@ -104,12 +104,12 @@ const grad=(S,v)=>{if(v>=1)return S.at(-1).slice(1);let k=1;while(k<S.length-1&&
 const dotTex=(n,f,m=n)=>{const d=new Uint8Array(n*m*4);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const c=f((i+.5)/n*2-1,(j+.5)/m*2-1);for(let q=0;q<4;q++)d[(j*n+i)*4+q]=Math.round(Math.max(0,Math.min(255,c[q])))}const t=new T.DataTexture(d,n,m);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
 const GK=2.45,glowC={};
 function glowOf(col,streak){const k=col+(streak?1:0);if(glowC[k])return glowC[k];const q=new T.Color(col),[r,g,b]=[q.r,q.g,q.b].map(v=>Math.round((v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)*255)),mix=(t,a)=>`rgba(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)},${a})`;
-  const st=streak?[[0,.4,1],[.1,.2,.85],[.35,.05,.4],[.7,0,.1],[1,0,0]]:[[0,.5,1],[.07,.3,1],[.15,.1,1],[.26,.02,.95],[.4,0,.6],[.56,0,.26],[.76,0,.07],[1,0,0]];
+  const st=streak?[[0,.4,1],[.1,.2,.85],[.35,.05,.4],[.7,0,.1],[1,0,0]]:[[0,.6,1],[.09,.34,1],[.19,.1,1],[.34,.02,.97],[.48,0,.68],[.63,0,.3],[.81,0,.08],[1,0,0]];
   return glowC[k]=dotTex(128,(x,y)=>{const[t,a]=grad(st,Math.hypot(x,y));return[r+(255-r)*t,g+(255-g)*t,b+(255-b)*t,a*255]})}
 /* key：數字＝跟燈條第幾顆同步；'A'／'B'＝燈條左半／右半；'H' 頭燈、'T' 尾燈、'L'／'R' 方向燈 */
 function lamp(key,mesh,col,off,size,pos,pw=2.4){
   const m=new T.MeshStandardMaterial({color:off,roughness:.25,emissive:col,emissiveIntensity:0});mesh.material=m;mesh.castShadow=false;let s=null;
-  const big=typeof key!=='string'||/^[OIPW]/.test(key),sz=size*(key==='W'?1.15:typeof key==='string'&&big?GK*.72:big?GK:1.35);let st=null;const spr=(map)=>{const o=new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));o.visible=false;G.add(o);return o};
+  const big=typeof key!=='string'||/^[OIPW]/.test(key),sz=size*(key==='W'?1.15:typeof key==='string'&&big?GK*.72:big?GK:1.35);let st=null;const spr=(map)=>{const o=new T.Sprite(new T.SpriteMaterial({map,blending:T.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));o.visible=false;G.add(o);return o};
   if(size){s=spr(glowOf(col));s.scale.setScalar(sz);s.position.set(...pos);if(big&&size>=.3){st=spr(glowOf(col,1));st.scale.set(sz*1.35,sz*.1,1)}}
   const rd=big&&key!=='W'&&(col===RED||col==='#ff3a22');if(rd)m.toneMapped=false;L.push({key,m,rd,c0:m.color.clone(),s,st,sz,big:big&&key!=='W',pw:(col===RED?pw*.85:col===AMB?pw*.5:pw*.6)*(big?3.4:1.25),on:null,at:s&&s.position.clone(),dir:s&&(()=>{mesh.geometry.computeBoundingBox();const c=mesh.geometry.boundingBox.getCenter(new T.Vector3()).add(mesh.position),d=new T.Vector3(...pos).sub(c);return d.lengthSq()>1e-6?d.normalize():new T.Vector3(1,0,0)})(),all:typeof key!=='string'})}
 const BLU='#4a55ff',WON=new T.Color('#cfc8b8'),RON=new T.Color('#5a0400'),RED='#ff1408',ROFF='#5d0a0d',AMB='#ff9a10',AOFF='#7a4408',WHT='#fff3dc';
@@ -908,14 +908,14 @@ window.V3D=(cv,get,done)=>{
     if(k){info=cars[k].i;if(info.pool){info.pt=info.pt||poolT(info.pool);pools.forEach(p=>{p.material.map=info.pt;p.material.needsUpdate=true})}spill.scale.set(info.R*3.1,6.2,1);spill.position.x=info.cx}
     if(snap||!run||calm){for(const q in cars){const c=cars[q];c.s=q===cur?c.p.S:all?c.peek:0;c.v=c.a=0;put(c)}moving=false;shade(all);limit();jump()}else limit();gg=1;for(let i=0;i<12;i++)fitG()}
   /* 閃光門檻：WCAG 2.3.1 是同時閃的面積不超過 21824 平方 px。估的時候當作所有警示燈同時亮，
-     gg 是光暈倍率，平常是 1，快超過 LIM 才縮；TAU 是多淡的紅還算閃光，照截圖實際量出來校準 */
-  const LIM=21824*.94,TAU=.2,CELL=7;let gg=1,fld=new Float32Array(0);const pv=new T.Vector3(),cl=new T.Vector3(),PR=(()=>{const a=[[0,1],[.07,1],[.15,1],[.26,.95],[.4,.6],[.56,.26],[.76,.07],[1,0]],o=[];for(let i=0;i<=64;i++){const r=Math.sqrt(i/64);let k=1;while(k<a.length-1&&a[k][0]<r)k++;const[p,q]=[a[k-1],a[k]];o.push(p[1]+(q[1]-p[1])*Math.min(1,(r-p[0])/(q[0]-p[0])))}return o})();
+     gg 是光暈倍率，遠看放大到 GX，快超過 LIM 就縮；TAU 是多淡的紅還算閃光，照截圖實際量出來校準 */
+  const GX=1.5,LIM=21824*.94,TAU=.2,CELL=7;let gg=1,fld=new Float32Array(0);const pv=new T.Vector3(),cl=new T.Vector3(),PR=(()=>{const a=[[0,1],[.09,1],[.19,1],[.34,.97],[.48,.68],[.63,.3],[.81,.08],[1,0]],o=[];for(let i=0;i<=64;i++){const r=Math.sqrt(i/64);let k=1;while(k<a.length-1&&a[k][0]<r)k++;const[p,q]=[a[k-1],a[k]];o.push(p[1]+(q[1]-p[1])*Math.min(1,(r-p[0])/(q[0]-p[0])))}return o})();
   function lit(){const cs=cur?[cars[cur]]:Object.values(cars),w=cv.clientWidth,hh=cv.clientHeight,nx=Math.ceil(w/CELL),ny=Math.ceil(hh/CELL),K=hh/(2*Math.tan(cam.fov*Math.PI/360));if(fld.length<nx*ny)fld=new Float32Array(nx*ny);fld.fill(0);cam.updateMatrixWorld();for(const c of cs){c.g.updateMatrixWorld();c.g.worldToLocal(cl.copy(cam.position));
     for(const o of c.l){if(!o.big||!o.s)continue;pv.copy(cl).sub(o.at);const d=pv.length(),f=pv.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7));if(a<.02)continue;
       const q=.1+o.sz*.28,r=o.sz*gg/2*K/(d-q);c.g.localToWorld(pv.copy(o.at)).project(cam);const x=(pv.x+1)*w/2,y=(1-pv.y)*hh/2,i0=Math.max(0,Math.floor((x-r)/CELL)),i1=Math.min(nx-1,Math.floor((x+r)/CELL)),j0=Math.max(0,Math.floor((y-r)/CELL)),j1=Math.min(ny-1,Math.floor((y+r)/CELL)),ir=64/(r*r);
       for(let j=j0;j<=j1;j++){const dy=(j+.5)*CELL-y;for(let i=i0;i<=i1;i++){const dx=(i+.5)*CELL-x,u=(dx*dx+dy*dy)*ir;if(u<64)fld[j*nx+i]+=a*PR[u|0]}}}}
     let n=0;for(let i=nx*ny;i--;)if(fld[i]>TAU)n++;return n*CELL*CELL}
-  const fitG=()=>{const A=lit();gg=Math.max(.22,Math.min(1,gg*Math.pow(LIM*(cur==='fire'?.72:1)/Math.max(A,400),.45)));return A};
+  const fitG=()=>{const A=lit();gg=Math.max(.22,Math.min(GX,gg*Math.pow(LIM*(cur==='fire'?.72:cur==='duty'?.84:1)/Math.max(A,400),.45)));return A};
   const IDLE={bar:[0,0,0,0,0,0],lit:false,power:false,white:false,left:false,right:false},ROLL={...IDLE,power:true};
   /* 一台車的燈：s 是燈的狀態。停好的車只要關一次 */
   function lamps(c,s,t){const n=s.bar.length,half=n/2,fast=!calm&&innerWidth<445; /* 前後的小燈照錄影快閃；大螢幕和減少動態時改成長亮 */
@@ -929,7 +929,7 @@ window.V3D=(cv,get,done)=>{
     if(dt){if(!calm)drive(dt);look(dt)}oc.update();fitG();const s=get();if(all&&!s.lit)show(''); /* 燈一關，三台就退回車庫 */
     for(const k in cars){const c=cars[k],busy=c.v!==0;if(k===cur||!cur){lamps(c,s,t);c.off=false} /* 沒有車出去時，三台一起照按鍵亮 */else if(busy){lamps(c,ROLL,t);c.off=false}else if(!c.off){lamps(c,IDLE,t);c.off=true}}
     if(cur){const g=cars[cur].g;F.position.copy(g.position);F.rotation.y=g.rotation.y}
-    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;if(!isDay)mir();rd.render(sc,cam)}
+    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.62;if(!isDay)mir();rd.render(sc,cam)}
   oc.addEventListener('start',()=>{auto=false});addEventListener('resize',()=>run&&size());
   /* 後勤車、勤務車的匾額：第一次開才做；鏡頭的高度也跟著放寬 */
   const PQ={duty:{x:0,y:0,z:.74,f:[1.962,1.962],cy:1.43,H:2.94},pick:{x:-.64,y:-.178,z:.52,f:[1.776,1.788],cy:1.36,H:2.77}},setP=k=>{const c=cars[k],p=PQ[k];if(!c||!p)return;if(p.on&&!c.q){plaque.ok=()=>{rd.shadowMap.needsUpdate=true};c.q=plaque(p);c.g.add(c.q);c.h0=[c.i.cy,c.i.H]}if(c.q){c.q.visible=!!p.on;[c.i.cy,c.i.H]=p.on?[p.cy,p.H]:c.h0}rd.shadowMap.needsUpdate=true};
