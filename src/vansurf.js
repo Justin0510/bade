@@ -39,10 +39,11 @@ export function vanSurf(top,sp){ /* sp：別台車自己的輪廓和寬度 */
   const W=(x,y)=>WS(y)-taper(x,y)+flare(x,y)-.005*sm(-.004,.007,y-crease(x))*sm(-2.62,-2.5,x);
   const R=(x,y)=>{if(x<-1.95){const a=sm(-2.3,-1.95,x),t=top?.06:.1;return .07*(1-a)+t*a}
     const t=x>2.2?.15:x>1.9?.11+(x-1.9)/.3*.04:x>1.62?.085+(x-1.62)/.28*.025:x>1.1?.07+(x-1.1)/.52*.015:x>.5?(top?.065:.07+(1.1-x)/.6*.035):top?.065:.105;return y<1.15?.2*(1-sm(.97,1.15,y))+t*sm(.97,1.15,y):t};
-  if(sp)return solve(sp.W,sp.R,sp.bend);
+  if(sp)return solve(sp.W,sp.R,sp.bend,sp.front);
   return solve(W,R);
-  function solve(W,R,bend){
-  const f=bend?(x,y,z)=>{const[bx,by]=bend(x,y,z*z),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)}:(x,y,z)=>{const q=z*z,bx=x>.2?x+KB(y)*q:x<-1.6?x-.085*q*sm(-1.6,-2.2,x):x,by=y+.045*q*sm(1.25,1.6,y)*(1-sm(1.0,1.5,x)),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)};
+  function solve(W,R,bend,front){
+  const f0=bend?(x,y,z)=>{const[bx,by]=bend(x,y,z*z),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)}:(x,y,z)=>{const q=z*z,bx=x>.2?x+KB(y)*q:x<-1.6?x-.085*q*sm(-1.6,-2.2,x):x,by=y+.045*q*sm(1.25,1.6,y)*(1-sm(1.0,1.5,x)),a=sd(bx,by),b=Math.abs(z)-W(x,y),r=R(x,y),u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)};
+  const f=front?(x,y,z)=>{const a=f0(x,y,z);if(x<1.3)return a;const b=front(x,y,Math.abs(z)),r=.01,u=a+r,v=b+r;return Math.min(Math.max(a,b),-r)+(u>0?v>0?Math.hypot(u,v):u:v>0?v:0)}:f0; /* 有稜面的車頭：再用一張深度圖切一刀 */
   const N=(x,y,z)=>{const e=.0035,a=f(x+e,y,z)-f(x-e,y,z),b=f(x,y+e,z)-f(x,y-e,z),c=f(x,y,z+e)-f(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
   /* 從點沿方向找到曲面：先抓區間再用割線法 */
   const hit=(o,d,t0,t1)=>{const g=t=>f(o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t);let a=t0,b=t1,fa=g(a),fb=g(b);if(fa>0)return a;if(fb<0)return b;let t=b;for(let i=0;i<26;i++){t=(a*fb-b*fa)/(fb-fa);if(i%3===2)t=(a+b)/2;const v=g(t);if(Math.abs(v)<2e-5)break;v<0?(a=t,fa=v):(b=t,fb=v)}return t};
