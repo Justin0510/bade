@@ -133,14 +133,23 @@ const treadM=(a,b)=>new T.MeshStandardMaterial({map:treadT(a,b),roughness:.45,me
 const dotT=()=>{const t=canvasTex(64,64,c=>{c.fillStyle='#8d959b';c.fillRect(0,0,64,64);for(const[x,y]of[[16,16],[48,16],[16,48],[48,48]]){const g=c.createRadialGradient(x,y,1,x,y,15);g.addColorStop(0,'#fff');g.addColorStop(.45,'#eef3f6');g.addColorStop(.6,'#5a6167');g.addColorStop(1,'#a9b0b5');c.fillStyle=g;c.beginPath();c.arc(x,y,15,0,7);c.fill()}},[22,22]);return t};
 const ribT=()=>canvasTex(64,64,c=>{for(let x=0;x<64;x+=16){const g=c.createLinearGradient(x,0,x+16,0);g.addColorStop(0,'#8f8f8f');g.addColorStop(.4,'#fff');g.addColorStop(1,'#9a9a9a');c.fillStyle=g;c.fillRect(x,0,16,64)}},[9,9]);
 
-/* ══ 車牌 ══ 號碼是祥祥給的，字型照他照片裡的車牌一筆一筆畫；大貨車白底綠字，其他白底黑字 */
-const PGL={0:'M25 6C38 6 44 14 44 28L44 72C44 86 38 94 25 94C12 94 6 86 6 72L6 28C6 14 12 6 25 6Z',1:'M25 0L25 100',2:'M6 27C6 13 13 6 25 6C37 6 44 13 44 26C44 40 36 50 6 94L47 94',3:'M4 6L43 6L24 41C38 41 44 52 44 67C44 85 36 94 24 94C13 94 7 88 5 77',6:'M39 0C22 24 6 44 6 69C6 85 13 94 25 94C37 94 44 85 44 69C44 54 37 45 25 45C15 45 9 51 6.500 62',7:'M3 6L44 6L20 100',9:'M11 100C28 76 44 56 44 31C44 15 37 6 25 6C13 6 6 15 6 31C6 46 13 55 25 55C35 55 41 49 43.500 38',
-  K:'M7 0L7 100M45 0L8 60M20 42L47 100',E:'M46 6L7 6L7 94L46 94M7 49L40 49',P:'M7 100L7 6L26 6C39 6 44 14 44 29C44 44 39 52 26 52L7 52',C:'M44 31C44 14 38 6 25 6C12 6 6 14 6 28L6 72C6 86 12 94 25 94C38 94 44 86 44 69',T:'M2 6L48 6M25 6L25 100',B:'M0 6L27 6C38 6 42 14 42 26C42 40 38 47 27 47L9 47M27 47C39 47 45 55 45 70C45 86 39 94 27 94L0 94M9 6L9 94',L:'M7 0L7 94L47 94',Q:'M25 6C38 6 44 14 44 28L44 72C44 86 38 94 25 94C12 94 6 86 6 72L6 28C6 14 12 6 25 6ZM27 70L48 100'};
-function plate(no,x,y,z,dir=1,col='#16181b',tilt=0){const t=canvasTex(760,320,(c,w,hh)=>{c.fillStyle='#dfe2e1';c.fillRect(0,0,w,hh);c.strokeStyle='#b9bebd';c.lineWidth=5;c.beginPath();c.roundRect(11,11,w-22,hh-22,22);c.stroke();c.strokeStyle='#f6f8f7';c.lineWidth=3;c.beginPath();c.roundRect(15,15,w-30,hh-30,20);c.stroke();
-    for(const q of[.27,.73]){c.fillStyle='#2b2f31';c.beginPath();c.roundRect(w*q-27,42,54,20,10);c.fill();const g=c.createRadialGradient(w*q-3,48,2,w*q,52,13);g.addColorStop(0,'#fff');g.addColorStop(1,'#7d8487');c.fillStyle=g;c.beginPath();c.arc(w*q,52,12,0,7);c.fill()}
-    c.strokeStyle=c.fillStyle=col;c.lineWidth=12.500;c.lineJoin='round';const[a,b]=no.split('-'),sx=1.62,sy=1.56,pt=98,y0=102;let X=30;for(const ch of a){c.save();c.translate(X,y0);c.scale(sx,sy);c.stroke(new Path2D(PGL[ch]));c.restore();X+=pt}c.fillRect(X-2,y0+68,20,20);X+=30;for(const ch of b){c.save();c.translate(X,y0);c.scale(sx,sy);c.stroke(new Path2D(PGL[ch]));c.restore();X+=pt}}),
-    m=new T.MeshStandardMaterial({map:t,roughness:.42,metalness:.1,emissive:'#fff',emissiveMap:t,emissiveIntensity:.1}),o=new T.Group();
-  const k=G;G=new T.Group();G.position.set(x,y,z);G.rotation.z=tilt*dir;box(.012,.178,.398,M.black,0,0,0,.005);box(.008,.16,.38,M.silver,dir*.006,0,0,.003);const g=new T.ShapeGeometry(rpoly(rect(-.19,-.08,.19,.08),.011),6),u=g.attributes.uv,q=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,q.getX(i)/.38+.5,q.getY(i)/.16+.5);g.rotateY(dir*Math.PI/2);g.translate(dir*.0106,0,0);add(g,m).castShadow=false;const r=G;G=k;G.add(r);return r}
+/* ══ 車牌 ══ 號碼是祥祥給的。字型照他給的七碼新式牌照實拍一筆一筆描：每個字寬 88、高 178、筆畫 23；大貨車白底綠字，其他白底黑字 */
+const PGL={0:'M33 11.5H55Q76.5 11.5 76.5 33V145Q76.5 166.5 55 166.5H33Q11.5 166.5 11.5 145V33Q11.5 11.5 33 11.5Z',1:'M44 0V178',2:'M11.5 54V46C11.5 23 23 11.5 44 11.5C65 11.5 76.5 24 76.5 45C76.5 66 66 82 15 166.5M2 166.5H88',3:'M3 11.5H71L37 73C64 73 76.5 90 76.5 118C76.5 149 65 166.5 43 166.5C22 166.5 11.5 154 11.5 130',
+  6:'M78 12C42 38 10.5 86 10.5 131',7:'M0 11.5H76L20 184',8:'M33 11.5H55Q74 11.5 74 30V64Q74 86 55 86H33Q14 86 14 64V30Q14 11.5 33 11.5ZM33 86H55Q76.5 86 76.5 108V145Q76.5 166.5 55 166.5H33Q11.5 166.5 11.5 145V108Q11.5 86 33 86Z',9:'M77.5 47C77.5 92 46 144 6 172',
+  K:'M11.5 0V178M84 -12L16 112M36 76L82 190',E:'M88 11.5H11.5V166.5H88M11.5 89H76',P:'M11.5 178V11.5H52Q76.5 11.5 76.5 36V72Q76.5 97 52 97H11.5',C:'M76.5 60V33Q76.5 11.5 55 11.5H33Q11.5 11.5 11.5 33V145Q11.5 166.5 33 166.5H55Q76.5 166.5 76.5 145V118',T:'M0 11.5H88M44 0V178',L:'M11.5 0V166.5H88',Z:'M2 11.5H74L13 166.5H88',Q:'M33 11.5H55Q76.5 11.5 76.5 33V145Q76.5 166.5 55 166.5H33Q11.5 166.5 11.5 145V33Q11.5 11.5 33 11.5ZM50 132L88 188'},
+  PGB='M3 0H78L88 11V167L78 178H0V157H6V21H3ZM31 22Q27 22 27 26V73Q27 77 31 77H62Q66 77 66 73V26Q66 22 62 22ZM31 100Q27 100 27 104V151Q27 155 31 155H62Q66 155 66 151V104Q66 100 62 100Z';
+function plateC(no,col){return(c,w,hh)=>{c.fillStyle='#eceef0';c.fillRect(0,0,w,hh);
+    /* 壓出來的邊框 */
+    for(const[o,l,s]of[[9,7,'#c3c8cc'],[13,4,'#fbfcfd'],[17,2,'#d3d7da']]){c.strokeStyle=s;c.lineWidth=l;c.beginPath();c.roundRect(o,o,w-o*2,hh-o*2,30-o);c.stroke()}
+    /* 固定孔和螺絲 */
+    for(const q of[.25,.74]){c.fillStyle='#34383b';c.beginPath();c.roundRect(w*q-29,31,58,19,9.5);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();const g=c.createRadialGradient(w*q-4,36,2,w*q,40,14);g.addColorStop(0,'#fff');g.addColorStop(1,'#7d8487');c.fillStyle=g;c.beginPath();c.arc(w*q,40,12.5,0,7);c.fill()}
+    /* 下緣三個壓印的小梅花 */
+    for(const[q,a,b]of[[.245,'#c3d6ec','#a9c3e0'],[.5,'#e3e6e8','#cfd4d8'],[.745,'#c3d6ec','#a9c3e0']]){c.save();c.translate(w*q,287);c.fillStyle=a;c.strokeStyle=b;c.lineWidth=1.3;for(let i=0;i<5;i++){c.beginPath();c.arc(Math.sin(i*1.2566)*7.5,-Math.cos(i*1.2566)*7.5,5.8,0,7);c.fill();c.stroke()}c.beginPath();c.arc(0,0,3,0,7);c.stroke();c.restore()}
+    const dr=(ch,x,o,k)=>{c.save();c.translate(x+o,82+o);c.beginPath();c.rect(-4,-1,100,180);c.clip();c.fillStyle=c.strokeStyle=k;c.lineWidth=23;c.lineJoin='miter';if(ch==='B')c.fill(new Path2D(PGB),'evenodd');else{c.stroke(new Path2D(PGL[ch]));if(ch==='6'||ch==='9'){const y=ch==='6'?132:46;c.beginPath();c.arc(44,y,33.5,0,7);c.stroke()}if(ch==='6'){c.beginPath();c.arc(78,12,11.5,0,7);c.fill()}}c.restore()},
+      go=(o,k)=>{const[a,b]=no.split('-');[...a].forEach((ch,i)=>dr(ch,18+i*99.5,o,k));[...b].forEach((ch,i)=>dr(ch,343+i*99.8,o,k));c.fillStyle=k;c.beginPath();c.roundRect(313+o,160+o,22,22,3);c.fill()};
+    go(3,'#c6cbcf');go(-2,'#fdfdfe');go(0,col)}}
+function plate(no,x,y,z,dir=1,col='#121315',hold){const t=canvasTex(760,320,plateC(no,col)),m=new T.MeshStandardMaterial({map:t,roughness:.42,metalness:.1,emissive:'#fff',emissiveMap:t,emissiveIntensity:.1});
+  const k=G;G=new T.Group();G.position.set(x,y,z);if(hold)box(.016,.196,.416,hold,-dir*.002,0,0,.007);box(.012,.178,.398,M.black,0,0,0,.005);box(.008,.16,.38,M.silver,dir*.0065,0,0,.003);const g=new T.ShapeGeometry(rpoly(rect(-.19,-.08,.19,.08),.014),6),u=g.attributes.uv,q=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,q.getX(i)/.38+.5,q.getY(i)/.16+.5);g.rotateY(dir*Math.PI/2);g.translate(dir*.0112,0,0);add(g,m).castShadow=false;const r=G;G=k;G.add(r);return r}
 
 /* ══ 爐主匾額（後勤車的另一個版本）══ 字和框從祥祥的正面照取下來，紅布、三顆彩球、紅色架子照車頂那張。人名不放 */
 function plaque(){const Wd=2.2,Hh=.629,Z=.24,T0=[G,L],out=new T.Group(),cv=(c=document.createElement('canvas'))=>(c.width=1600,c.height=458,c),A=cv(),B=cv(),C=cv(),tx=(c,s)=>{const t=new T.CanvasTexture(c);if(s)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t},ta=tx(A,1),tb=tx(B),tc=tx(C);
@@ -152,9 +161,10 @@ function plaque(){const Wd=2.2,Hh=.629,Z=.24,T0=[G,L],out=new T.Group(),cv=(c=do
     P(A,i=>[mx(160,246,m[i]),mx(11,200,m[i]),mx(22,98,m[i])]);P(B,i=>[0,mx(44,78,m[i]),mx(0,225,m[i])]);P(C,i=>{const v=H[i]/6*255;return[v,v,v]});for(const t of[ta,tb,tc])t.needsUpdate=true;plaque.ok&&plaque.ok()};im.src='data:image/png;base64,'+PLQ;
   const cloth=std('#c40f1a',.82,0,{side:T.DoubleSide}),beige=std('#c8a678',.7),gold=std('#d9a93f',.32,.9),face=new T.MeshPhysicalMaterial({map:ta,roughness:1,metalness:1,roughnessMap:tb,metalnessMap:tb,bumpMap:tc,bumpScale:3,clearcoat:.6,clearcoatRoughness:.08,emissive:'#fff',emissiveMap:ta,emissiveIntensity:.05});
   /* 架子（跟車身同一個座標） */
-  G=out;L=[];const sq=(a,b,w=.028)=>{const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),l=d.length(),o=add(new RoundedBoxGeometry(w,l,w,2,.004),M.fire,...A.clone().addScaledVector(d,.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
-  both(s=>{const z=s*.74;sq([.42,1.985,z],[-.5,1.99,z]);sq([.36,1.985,z],[.34,2.19,z]);sq([-.02,1.985,z],[.245,2.19,z]);sq([-.46,1.99,z],[.138,2.64,z]);sq([-.17,2.305,z],[.215,2.33,z],.022);for(const x of[.38,-.02,-.46])box(.09,.014,.08,M.fire,x,1.966,z,.003)});
-  sq([-.46,2.0,-.74],[-.46,2.0,.74]);sq([-.17,2.305,-.74],[-.17,2.305,.74],.022);sq([.3,2.172,-.86],[.3,2.172,.86]);
+  G=out;L=[];both(s=>{const z=s*.74,a=[[.02,1.955,z],[.12,2.175,z]],b=[[.4,1.955,z],[.34,2.175,z]];rod(...a,.013,M.fire);rod(...b,.013,M.fire);rod(a[1],b[1],.013,M.fire);rod([.05,2.02,z],[.38,2.02,z],.011,M.fire);for(const x of[.02,.4])box(.07,.012,.06,M.fire,x,1.962,z,.003);
+    /* 上面的支撐：從底座後緣直接頂到匾額背面 */
+    rod(a[1],[.157,2.585,z],.013,M.fire);for(const q of[[.157,2.585,z],a[1]])add(new T.SphereGeometry(.0135,12,8),M.fire,...q)});
+  for(const[x,y]of[[.12,2.175],[.34,2.175],[.157,2.57]])rod([x,y,-.74],[x,y,.74],.012,M.fire);
   const t=new T.Group();t.position.set(.335,2.19,0);t.rotation.z=Z;out.add(t);G=t;
   box(.036,Hh,Wd,gold,0,Hh/2,0,.006);{const g=new T.PlaneGeometry(Wd,Hh);g.rotateY(Math.PI/2);g.translate(.0186,Hh/2,0);add(g,face).castShadow=false}
   /* 背面是原木板，釘三支木條 */
@@ -499,7 +509,7 @@ function duty(){
       for(const q of[1,-1])for(const[z,w,c]of k?[[a+(b-a)*.26,(b-a)*.4],[a+(b-a)*.74,(b-a)*.4]]:[[.622,.1,1]]){const e=box(.014,.056,w,M.red,X0+q*(c?.1185:D+.001),Y+.086,s*z,0);if(c)e.rotation.y=-q*s*Math.atan2(D-C,.13);lamp(K,e,RED,'#c8323a',q>0?.24:0,[X0+q*.17,Y+.086,s*z],1.5);const l=L.at(-1);l.dim=.45;e.material.map=bead(2);e.material.emissiveMap=bead(2,1);e.material.roughness=.25}}));
     both(s=>{for(const z of[.1,.325,.56]){const P=half(z-.007,z+.007).map(([x,q])=>[x+Math.sign(x)*.003,q]);slabY(s>0?P:flip(P),Y+.04,.09,M.silver,X0,.001)}});
     for(const s of[1,-1])for(let i=0;i<5;i++)box(.006,.008,.17,M.black,X0+s*(D-.004),Y+.055+i*.016,0,0)}
-  plate('BEL-2731',SF.xf(.365,0)+.034,.365,0);plate('BEL-2731',SF.xb(.887,0)-.02,.887,0,-1);
+  plate('BEL-2731',SF.xf(.365,0)+.034,.365,0,1,void 0,M.silver);plate('BEL-2731',SF.xb(.887,0)-.02,.887,0,-1);
   /* ── 車尾：上掀門、大片後窗、牌照凹槽 ── */
   const mz=P=>[...P,...P.slice().reverse().map(([z,y])=>[-z,y])];
   one(mz([[.735,1.285],[.655,1.825]]),mR,M.trim,{d0:.001,r:.07,g:.04});one(mz([[.7,1.32],[.63,1.795]]),mR,M.glass,{d0:.002,r:.06,g:.05});
