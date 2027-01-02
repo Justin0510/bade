@@ -21,10 +21,11 @@ const WS=mono([[.18,.862],[.235,.896],[.29,.919],[.36,.934],[.48,.945],[.64,.951
 const KB=mono([[.2,.16],[.6,.135],[1.0,.13],[1.2,.155],[1.34,.2],[1.6,.18],[1.85,.16],[2.2,.155],[2.5,.15]]);
 export const crease=x=>1.071+(1.45-x)*.0155; /* 腰線高度 */
 
+export const SFQ={lo:false}; /* lo：形狀用算好的，這裡只拿來定燈的位置，格子粗一點就夠 */
 export function vanSurf(top,sp){ /* sp：別台車自己的輪廓和寬度 */
   const prof=crom(sp?sp.P:[...NOSE,...(top?HIGH:LOW),...TAIL],.012),n=prof.length;
   /* 輪廓的有號距離先算成格子，再用雙三次內插，速度夠快、法線也平順 */
-  const X0=-2.95,Y0=.02,S=.014,NX=417,NY=190,D=new Float32Array(NX*NY),CX=-.1,CY=.9;
+  const lo=SFQ.lo,X0=-2.95,Y0=.02,S=lo?.035:.014,NX=lo?167:417,NY=lo?76:190,D=new Float32Array(NX*NY),CX=-.1,CY=.9;
   {const cell=new Map();
     for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=X0+i*S,y=Y0+j*S;let bd=1e9,bi=0;for(let k=0;k<n;k+=6){const d=(prof[k][0]-x)**2+(prof[k][1]-y)**2;if(d<bd){bd=d;bi=k}}
       bd=1e9;let sg=1;for(let k=Math.max(0,bi-8);k<Math.min(n-1,bi+8);k++){const a=prof[k],b=prof[k+1],dx=b[0]-a[0],dy=b[1]-a[1],t=cl(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1),ex=x-a[0]-dx*t,ey=y-a[1]-dy*t,d=ex*ex+ey*ey;if(d<bd-1e-12){bd=d;sg=dx*(y-a[1])-dy*(x-a[0])>0?-1:1}}

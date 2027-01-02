@@ -51,7 +51,7 @@ function horn(y,z){const X0=FX+.06,X1=FX+.26,n=20,P=(x,r,t)=>[x,y+r*Math.sin(t),
 /* ── 貼圖 ── */
 const cv=(w,h,f,o={})=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(o.rep)t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 /* 可以無縫接的雜訊；amp 是深淺幅度 */
-function noise(N,oct,amp,mid=255-amp,grain=0){const a=new Float32Array(N*N);for(const[c,w]of oct){const g=Array.from({length:c*c},rnd);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*c,v=y/N*c,i=u|0,j=v|0,f=u-i,h=v-j,s=f*f*(3-2*f),t=h*h*(3-2*h),q=(X,Y)=>g[(Y%c)*c+X%c];a[y*N+x]+=w*((q(i,j)*(1-s)+q(i+1,j)*s)*(1-t)+(q(i,j+1)*(1-s)+q(i+1,j+1)*s)*t)}}
+function noise(N,oct,amp,mid=255-amp,grain=0){const a=new Float32Array(N*N);for(const[c,w]of oct){const g=Array.from({length:c*c},rnd);const I=new Uint16Array(N),J=new Uint16Array(N),S=new Float64Array(N);for(let x=0;x<N;x++){const u=x/N*c,i=u|0,f=u-i;I[x]=i;J[x]=(i+1)%c;S[x]=f*f*(3-2*f)}for(let y=0;y<N;y++){const j=I[y]*c,k=J[y]*c,t=S[y];for(let x=0;x<N;x++){const i=I[x],e=J[x],s=S[x],p=g[j+i],q=g[k+i],m=p+(g[j+e]-p)*s;a[y*N+x]+=w*(m+(q+(g[k+e]-q)*s-m)*t)}}}
   const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(255,mid+amp*(a[i]*2-1)+(rnd()-.5)*grain));d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}const t=new T.DataTexture(d,N,N);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
 
 /* ── 隊部 ── */

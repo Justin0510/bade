@@ -510,10 +510,15 @@ function headlamp(A,Oxyz,cells,drl,extra){
   two(O,A.mp,M.cover,{d0:.0095,d:.001,b:0,r:.014,g:.014,h:(a,c)=>{const t=Math.min(1,mpD(a,c)/.045);return .026*Math.sqrt(1-(1-t)**2)}}).forEach(w=>{w.renderOrder=3;w.geometry.computeVertexNormals();w.castShadow=false})}
 /* 廠徽位置：素面圓牌，不做廠徽 */
 const badge=(A,y,r)=>{one(disc2(0,y,r,56),A.mp,M.chrome,{d0:.006,d:.026,b:.01,r:0,g:.02});one(disc2(0,y,r*.8,48),A.mp,M.bowl,{d0:.033,d:.002,b:.001,r:0,g:.02});one(ribb([...disc2(0,y,r*.52,40),[r*.52,y]],.008),A.mp,M.chrome,{d0:.034,d:.004,b:.0015,r:0,g:.02})};
-/* 後保桿：從輪拱繞過車尾，側面薄、後面凸 */
-function rearBumper(mat,y1,dp){const A=arcM(-1.5,-1,1.5),ar=[];for(let i=0;i<=14;i++){const y=.252+(y1-.252)*i/14;ar.push(A.X(Bx-Math.sqrt(AR0**2-(y-AY0)**2)+.003,y))}
-  const P=[...ar.map(([u,y])=>[u,y]),...ar.slice().reverse().map(([u,y])=>[-u,y])],uE=A.Zb(.84,.45)[0],H=(u,y)=>{const t=Math.max(0,Math.min(1,(uE+.2-Math.abs(u))/.2)),q=Math.max(0,Math.min(1,(y-.252)/(y1-.252)));return dp*t*t*(3-2*t)*(.78+.22*Math.sin(Math.min(1,q*1.25)*Math.PI))};
-  const mp0=A.mp;A.mp=(u,y)=>{const[p,n]=mp0(u,y),l=Math.hypot(n[0],n[2])||1;return[p,[n[0]/l,0,n[2]/l]]};const o=one(P,A.mp,mat,{d0:.001,d:.014,b:.008,r:0,g:.025,h:H});o.geometry.computeVertexNormals();o.castShadow=true;return{A,H,mp0}}
+/* 後保桿：照實車，側面跟車身齊平，只有正後方往外凸，上緣是圓的、慢慢收回車身；轉角往後推、不往兩旁推 */
+function rearBumper(mat,y1,dp,ln){const A=arcM(-1.5,-1,1.5),ar=[];for(let i=0;i<=14;i++){const y=.252+(y1-.252)*i/14;ar.push(A.X(Bx-Math.sqrt(AR0**2-(y-AY0)**2)+.003,y))}
+  const P=[...ar.map(([u,y])=>[u,y]),...ar.slice().reverse().map(([u,y])=>[-u,y])],uE=A.Zb(.84,.45)[0],H=(u,y)=>{const t=Math.max(0,Math.min(1,(uE+.17-Math.abs(u))/.3)),q=Math.max(0,Math.min(1,(y-.252)/(y1-.252))),v=Math.max(0,(q-.6)/.4);return dp*t*t*(3-2*t)*(.84+.16*Math.sin(Math.min(1,q*1.6)*Math.PI/2))*Math.sqrt(Math.max(0,1-v*v))};
+  const mp0=A.mp;A.mp=(u,y)=>{const[p,n]=mp0(u,y),l=Math.hypot(n[0],n[2])||1,z=n[2]/l;return[p,[n[0]/l,0,z*(.3+.7*z*z)]]};
+  const gy=[];for(let i=1;i<12;i++)gy.push(.252+(y1-.252)*.6*i/12);for(let i=0;i<16;i++)gy.push(.252+(y1-.252)*(.6+.4*Math.sin(i/16*Math.PI/2)));
+  const o=one(P,A.mp,mat,{d0:.0008,d:.0016,b:.001,r:0,g:.02,gy,h:H});o.geometry.computeVertexNormals();o.castShadow=true;
+  /* 保桿和車身之間的縫 */
+  const U=ar.at(-1)[0],L=Math.min(Math.abs(U),9),S=[];for(let i=0;i<=70;i++)S.push([-L+2*L*i/70,y1+.0015]);one(ribb(S,.005),mp0,ln,{d0:.0012,r:0,g:.03});
+  return{A,H,mp0}}
 
 /* ══ 勤務車 ══ */
 function duty(){
@@ -560,7 +565,7 @@ function duty(){
   one(disc2(0,1.12,.05,40),mR,M.chrome,{d0:.002,d:.014,b:.005,r:0,g:.02});one(disc2(0,1.12,.037,40),mR,M.bowl,{d0:.016,d:.002,b:.001,r:0,g:.02});
   {const at=(z,y,o)=>{const[p,n]=mR(z,y);return p.map((v,i)=>v+n[i]*o)};rod(at(.01,1.315,.035),at(.5,1.34,.03),.009,M.black);const q=at(0,1.3,.02);cyl(.025,.05,M.black,...q,'x');const b=at(0,1.875,.008);box(.02,.022,.3,M.red,...b,.006)}
   const rt=(t,h,y,z,c,o)=>{const[m,k]=decalM(t,c,o);stick(m,h*k,h,z,y,mR,1)};stick(picM(dT),.13,.13,-.63,1.18,mR,1);rt('松山媽祖',.095,1.175,-.33,'#ffffff');rt('永保安康',.08,1.175,.37,'#ffffff');
-  const{A:Q,H,mp0}=rearBumper(M.wine,.55,.085);two([[Q.Zb(.45,.42)[0],.405],[Q.Zb(.8,.42)[0],.405],[Q.Zb(.8,.42)[0],.44],[Q.Zb(.45,.42)[0],.44]],Q.mp,M.redF,{d0:.017,r:.008,g:.02,h:H});
+  const{A:Q,H,mp0}=rearBumper(M.wine,.525,.062,M.lineR);two([[Q.Zb(.45,.42)[0],.405],[Q.Zb(.8,.42)[0],.405],[Q.Zb(.8,.42)[0],.44],[Q.Zb(.45,.42)[0],.44]],Q.mp,M.redF,{d0:.0042,r:.008,g:.02,h:H});
   Q.mp=mp0;tailLamp(Q,'#a33a1c');
   both(s=>{wheel(Fx,s*.8,r,.22,'spoke');wheel(Bx,s*.8,r,.22,'spoke')});SF=null;
   return{cx:-.05,cy:1.05,R:2.9,H:2.2}
@@ -669,7 +674,7 @@ function amb(){
   box(.06,.06,.08,M.black,...at(0,1.965,.025),.02);{const b=at(0,2.4,.0);box(.03,.02,.3,M.red,b[0]-.004,b[1],0,.006)}
   for(const[q,z]of[['seal1',.17],['seal2',-.17]])stick(picM(inkTex(q,'#c3141b')[0]),.17,.17,z,2.13,mR,1);
   const rt=(t,h,y,z,c)=>{const[m,k]=decalM(t,c);stick(m,h*k,h,z,y,mR,1)};rt('八德91',.078,1.8,-.42,'#f0b41c');rt('松山媽祖',.074,1.79,.395,'#d01a20');stick(picM(dT),.115,.115,.125,1.79,mR,1);
-  const{A:Q,H,mp0}=rearBumper(M.char,.55,.09);two([Q.X(-2.19,.395),Q.X(-2.5,.395),Q.X(-2.49,.5),Q.X(-2.185,.5)],Q.mp,M.crim,{d0:.0165,r:.004,g:.02,h:H});two([[Q.Zb(.42,.37)[0],.35],[Q.Zb(.8,.37)[0],.35],[Q.Zb(.8,.37)[0],.382],[Q.Zb(.42,.37)[0],.382]],Q.mp,M.redF,{d0:.017,r:.008,g:.02,h:H});
+  const{A:Q,H,mp0}=rearBumper(M.char,.535,.068,M.line);two([Q.X(-2.19,.395),Q.X(-2.5,.395),Q.X(-2.49,.5),Q.X(-2.185,.5)],Q.mp,M.crim,{d0:.004,r:.004,g:.02,h:H});two([[Q.Zb(.42,.37)[0],.35],[Q.Zb(.8,.37)[0],.35],[Q.Zb(.8,.37)[0],.382],[Q.Zb(.42,.37)[0],.382]],Q.mp,M.redF,{d0:.0042,r:.008,g:.02,h:H});
   Q.mp=mp0;tailLamp(Q,'#d9a9a4');
   both(s=>{wheel(Fx,s*.8,r,.22,'steel');wheel(Bx,s*.8,r,.22,'steel')});SF=null;
   return{cx:-.05,cy:1.25,R:2.9,H:2.7,pool:[-.2,-1.45]}
@@ -833,12 +838,13 @@ window.V3D=(cv,get,done)=>{
     const W=4.3;sign(eT,.9*266/220,.9,FX-3.9,3.55,-11.02,Math.PI,['#a07c42','#dba636']);sign(tT,W,W/tR,FX-3.9,2.82,-11.02,Math.PI,g);sign(uT,W,W/uR,FX-3.9,2.28,-11.02,Math.PI,g)});sc.add(st.g);
   const gr=new T.Mesh(new T.PlaneGeometry(21,17),new T.ShadowMaterial({opacity:.42,depthWrite:false}));gr.rotation.x=-Math.PI/2;gr.position.set(-2,.002,0);gr.receiveShadow=true;gr.renderOrder=-9;gr.layers.set(1);sc.add(gr);
   /* 濕地倒影：把鏡像的畫面先畫到一張小圖，再依水窪深淺疊到地上；閃燈的光暈不畫進倒影 */
-  const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),vc=new T.PerspectiveCamera(),tm=new T.Matrix4();
+  const rt=new T.WebGLRenderTarget(4,4,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,colorSpace:T.SRGBColorSpace}),vc=new T.PerspectiveCamera(),tm=new T.Matrix4();
+  rt.isXRRenderTarget=true; /* 倒影跟主畫面用同一套材質程式，手機就不用每種編譯兩次；存的是螢幕上的顏色，下面再換算回來 */
   const pud=(()=>{const n=256,g=[5,11,29].map(c=>[c,Array.from({length:c*c},()=>Math.random())]),d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;g.forEach(([c,q],k)=>{const u=x/n*c,v=y/n*c,i=u|0,j=v|0,f=u-i,w=v-j,s=f*f*(3-2*f),t=w*w*(3-2*w),z=(X,Y)=>q[(Y%c)*c+X%c];a+=[.55,.3,.15][k]*((z(i,j)*(1-s)+z(i+1,j)*s)*(1-t)+(z(i,j+1)*(1-s)+z(i+1,j+1)*s)*t)});const o=(y*n+x)*4;d[o]=a*255;d[o+1]=Math.random()*255;d[o+3]=255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
   const wet=new T.Mesh(new T.PlaneGeometry(36,64),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{r:{value:rt.texture},p:{value:pud},m:{value:tm}},
     vertexShader:'uniform mat4 m;varying vec4 q;varying vec3 w;void main(){vec4 a=modelMatrix*vec4(position,1.);w=a.xyz;q=m*a;gl_Position=projectionMatrix*viewMatrix*a;}',
     fragmentShader:`uniform sampler2D r,p;varying vec4 q;varying vec3 w;void main(){vec2 u=q.xy/q.w;float a=texture2D(p,w.xz/11.).r,g=texture2D(p,w.xz*1.7).g,k=smoothstep(.44,.6,a);vec3 v=normalize(cameraPosition-w);float f=.03+.6*pow(1.-max(v.y,0.),4.);
-      vec2 j=(vec2(texture2D(p,w.xz*.9).r,g)-.5);vec3 c=vec3(0.);float n=0.;for(int i=-3;i<=3;i++){float t=float(i)/3.,e=1.-.75*t*t;vec2 o=vec2(j.x*mix(.03,.006,k),t*mix(.07,.006,k)+j.y*mix(.03,.003,k));c+=e*min(texture2D(r,u+o,mix(2.6,.2,k)).rgb,vec3(1.6));n+=e;}
+      vec2 j=(vec2(texture2D(p,w.xz*.9).r,g)-.5);vec3 c=vec3(0.);float n=0.;for(int i=-3;i<=3;i++){float t=float(i)/3.,e=1.-.75*t*t;vec2 o=vec2(j.x*mix(.03,.006,k),t*mix(.07,.006,k)+j.y*mix(.03,.003,k));vec3 x=texture2D(r,u+o,mix(2.6,.2,k)).rgb;x*=x*(.305*x+.682)+.0125;c+=e*x*(1.+.45*x*x);n+=e;}
       float z=smoothstep(32.,20.,abs(w.z))*smoothstep(${(FX+.1).toFixed(2)},${(FX+1.2).toFixed(2)},w.x);gl_FragColor=vec4(c/n*f*mix(.55,1.05,k)*z,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -876,7 +882,7 @@ window.V3D=(cv,get,done)=>{
     for(const k of ks){const c=cars[k],me=k===cur,D=cars.duty,wait=k!=='duty'&&D&&D.s>.35,T0=me?(clear?c.p.S:wait?0:c.hold):all&&!wait?c.peek:0,A=me?8:7,VM=me?10.5:9,d=T0-c.s;if(Math.abs(d)<.012&&Math.abs(c.v)<.2){if(c.v||c.a){c.s=T0;c.v=c.a=0;put(c);mv=true}continue}
       mv=true;const want=Math.sign(d)*Math.min(VM,Math.sqrt(2*A*.82*Math.abs(d))),v0=c.v;c.v+=Math.max(-A*1.25*dt,Math.min(A*1.25*dt,want-c.v));if(Math.abs(c.v*dt)>Math.abs(d)&&c.v*d>0)c.v=d/dt*.9;c.s+=c.v*dt;c.a+=((c.v-v0)/dt-c.a)*Math.min(1,dt*9);put(c)}
     if(mv){if(!moving)shade(true);rd.shadowMap.needsUpdate=true}else if(moving&&!all)shade(false);moving=mv}
-  const rest=()=>{if(!run)return;const k=ALL.find(k=>!cars[k]);if(k){car(k);rd.shadowMap.needsUpdate=true;return setTimeout(rest,40)}if(!ready){ready=true;done&&done()}};
+  let fresh=false;const rest=()=>{if(!run)return;const k=ALL.find(k=>!cars[k]);if(k){car(k);rd.shadowMap.needsUpdate=true;return setTimeout(rest,0)}if(!ready){rd.compile(sc,cam);setTimeout(()=>{last=0;ready=fresh=true},0)}};
   /* ── 鏡頭 ── auto 時照 goal 慢慢過去；手一碰就交給手指，只有中心點還會跟著移到位 */
   const V={q:[.46,1.46],f:[0,1.46],s:[Math.PI/2,1.44],b:[Math.PI-.62,1.4]}; /* 角度從車頭起算、從正上方往下 */
   const HOME={az:.16,po:1.475,t:[-12,2.5,-4.1]},OUT=[-10.6,2.2,-4.1];let goal={az:V.q[0],po:V.q[1]};
@@ -915,14 +921,14 @@ window.V3D=(cv,get,done)=>{
       if(on!==o.on){o.on=on;if(o.mv)o.m.visible=on;o.m.emissiveIntensity=on?(o.rd?Math.min(1.7,Math.max(1.15,o.pw)):o.pw):0;if(o.rd)o.m.color.copy(on?RON:o.c0); /* 紅燈亮的時候底色也換成紅的，才不會被反光洗白 */if(o.s)o.s.visible=on;if(o.st)o.st.visible=on}
       if(on&&o.s){const v=o.s.position.copy(cl).sub(o.at),d=v.length(),f=v.divideScalar(d).dot(o.dir),a=Math.max(o.all?.75:0,Math.min(1,f*1.7)),z=o.sz*(o.big?gg:Math.min(1,d/base)); /* 放大看的時候光暈不跟著變大，亮的面積才不會超過閃光門檻 */
         o.s.material.opacity=a*(o.dim||1);v.multiplyScalar(.1+o.sz*.28).add(o.at);o.s.scale.setScalar(z);if(o.st){o.st.position.copy(v);o.st.scale.set(z*1.35,z*.1,1);o.st.material.opacity=a*.8}}}}
-  function frame(t){if(!run)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  function frame(t){if(!run)return;raf=requestAnimationFrame(frame);if(!ready)return; /* 還在準備，畫面也還藏著，先不畫 */const dt=Math.min(.05,(t-last)/1000||0);last=t;
     if(dt){if(!calm)drive(dt);look(dt)}oc.update();fitG();const s=get();if(all&&!s.lit)show(''); /* 燈一關，三台就退回車庫 */
     for(const k in cars){const c=cars[k],busy=c.v!==0;if(k===cur||!cur){lamps(c,s,t);c.off=false} /* 沒有車出去時，三台一起照按鍵亮 */else if(busy){lamps(c,ROLL,t);c.off=false}else if(!c.off){lamps(c,IDLE,t);c.off=true}}
     if(cur){const g=cars[cur].g;F.position.copy(g.position);F.rotation.y=g.rotation.y}
-    sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;if(!isDay)mir();rd.render(sc,cam)}
+    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.34;if(!isDay)mir();rd.render(sc,cam)}
   oc.addEventListener('start',()=>{auto=false});addEventListener('resize',()=>run&&size());
   /* 後勤車的匾額：第一次開才做；鏡頭的高度也跟著放寬 */
   let PQ=false;const setP=()=>{const c=cars.duty;if(!c)return;if(PQ&&!c.q){plaque.ok=()=>{rd.shadowMap.needsUpdate=true};c.q=plaque();c.g.add(c.q);c.h0=[c.i.cy,c.i.H]}if(c.q){c.q.visible=PQ;[c.i.cy,c.i.H]=PQ?[1.43,2.94]:c.h0}rd.shadowMap.needsUpdate=true};
-  return{plq(v){PQ=!!v;setP()},day:mode,tick(t){run=true;frame(t);cancelAnimationFrame(raf);run=false;return cv.toDataURL()},all(){for(const k of ALL)car(k);ready=true},info:()=>[rd.info.render.calls,rd.info.render.triangles],state:()=>({cur,moving,ready,auto,cars:Object.fromEntries(Object.entries(cars).map(([k,c])=>[k,[+c.s.toFixed(2),+c.v.toFixed(2),+c.g.position.x.toFixed(2),+c.g.position.z.toFixed(2),+c.g.rotation.y.toFixed(3)]]))}),sim(f,n=400){const o=run;run=true;for(let i=0;i<n;i++){drive(1/60);f(i)}run=o},
-    dbg(p,q,f,w){auto=false;oc.enabled=false;oc.update=()=>{};look=()=>{};cam.position.set(...p);cam.quaternion.set(...q);cam.fov=f;cam.updateProjectionMatrix()},show,view,size,start(){if(run)return;run=true;last=0;size();if(auto)jump();raf=requestAnimationFrame(frame);setTimeout(rest,60)},stop(){run=false;cancelAnimationFrame(raf)},snap(a,p,k=1){auto=false;oc.target.set(...aim());place(a,p,dist(a,p)*k);for(let i=0;i<12;i++)fitG()},lit:()=>[gg,lit()]}
+  return{plq(v){PQ=!!v;setP()},day:mode,tick(t){run=ready=true;frame(t);cancelAnimationFrame(raf);run=false;return cv.toDataURL()},all(){for(const k of ALL)car(k);ready=true},info:()=>[rd.info.render.calls,rd.info.render.triangles],state:()=>({cur,moving,ready,auto,cars:Object.fromEntries(Object.entries(cars).map(([k,c])=>[k,[+c.s.toFixed(2),+c.v.toFixed(2),+c.g.position.x.toFixed(2),+c.g.position.z.toFixed(2),+c.g.rotation.y.toFixed(3)]]))}),sim(f,n=400){const o=run;run=true;for(let i=0;i<n;i++){drive(1/60);f(i)}run=o},
+    dbg(p,q,f,w){auto=false;oc.enabled=false;oc.update=()=>{};look=()=>{};cam.position.set(...p);cam.quaternion.set(...q);cam.fov=f;cam.updateProjectionMatrix()},show,view,size,start(){if(run)return;run=true;last=0;size();if(auto)jump();raf=requestAnimationFrame(frame);setTimeout(rest,0)},stop(){run=false;cancelAnimationFrame(raf)},snap(a,p,k=1){auto=false;oc.target.set(...aim());place(a,p,dist(a,p)*k);for(let i=0;i<12;i++)fitG()},lit:()=>[gg,lit()]}
 };
