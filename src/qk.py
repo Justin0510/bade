@@ -17,7 +17,7 @@ s("const sheet=(fn,us,vs,ok,mt=mat)=>{","const sheet=(fn,us,vs,ok,mt=mat)=>{if(Q
 assert h.count("  const V=[],N=[],ix=[],nu=1")==2;h=h.replace("  const V=[],N=[],ix=[],nu=1","  if(QK)sel.length=0;const V=[],N=[],ix=[],nu=1")
 # 車子：先看有沒有算好的
 s("const car=k=>{if(!cars[k]){G=new T.Group();L=[];const i=({amb,duty,fire,pick}[k])(),b=bake(G,L),","const car=k=>{if(!cars[k]){const[i,b]=built(k,()=>{G=new T.Group();L=[];const i=({amb,duty,fire,pick}[k])();return[i,bake(G,L)]}),")
-s("c.q=plaque();","c.q=built('plq',plaque);")
+s("plaque.b=board()","plaque.b=built('plq',board)")
 s("window.V3D=(cv,get","""/* 有算好的就用算好的；對不上（改了車但沒重算）就退回現場算 */
 function built(k,f){const g=!globalThis.__noq&&GEOM[k];if(g){const t0=[G,L];try{QK=SFQ.lo=true;BK.play(g);const r=f();BK.end();QK=SFQ.lo=false;L.forEach((o,i)=>{if(o.dir&&g.d[i])o.dir.fromArray(g.d[i])});return r}catch(e){QK=SFQ.lo=false;for(const q in SFS)delete SFS[q];BK.take=null;[G,L]=t0;console.warn('geom',k,e.message)}}
   const c=globalThis.__rec;if(c)BK.rec=c[k]={g:[],d:null};const r=f();if(c){BK.rec.d=(k==='plq'?[]:L).map(o=>o.dir?o.dir.toArray():0);BK.rec=null}return r}
