@@ -929,7 +929,7 @@ window.V3D=(cv,get,done)=>{
     if(dt){if(!calm)drive(dt);look(dt)}oc.update();fitG();const s=get();if(all&&!s.lit)show(''); /* 燈一關，三台就退回車庫 */
     for(const k in cars){const c=cars[k],busy=c.v!==0;if(k===cur||!cur){lamps(c,s,t);c.off=false} /* 沒有車出去時，三台一起照按鍵亮 */else if(busy){lamps(c,ROLL,t);c.off=false}else if(!c.off){lamps(c,IDLE,t);c.off=true}}
     if(cur){const g=cars[cur].g;F.position.copy(g.position);F.rotation.y=g.rotation.y}
-    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.material.opacity=sp*.62;if(!isDay)mir();rd.render(sc,cam)}
+    if(fresh){fresh=false;done&&setTimeout(done,0)}sp+=((s.lit&&cur?1:0)-sp)*(1-Math.exp(-dt/.5));wl+=((s.white&&cur&&info.pool?1:0)-wl)*(1-Math.exp(-dt/.1));pools.forEach(p=>{p.visible=wl>.01;p.material.opacity=wl*.62});spill.visible=false;if(!isDay)mir();rd.render(sc,cam)}
   oc.addEventListener('start',()=>{auto=false});addEventListener('resize',()=>run&&size());
   /* 後勤車、勤務車的匾額：第一次開才做；鏡頭的高度也跟著放寬 */
   const PQ={duty:{x:0,y:0,z:.74,f:[1.962,1.962],cy:1.43,H:2.94},pick:{x:-.64,y:-.178,z:.52,f:[1.776,1.788],cy:1.36,H:2.77}},setP=k=>{const c=cars[k],p=PQ[k];if(!c||!p)return;if(p.on&&!c.q){plaque.ok=()=>{rd.shadowMap.needsUpdate=true};c.q=plaque(p);c.g.add(c.q);c.h0=[c.i.cy,c.i.H]}if(c.q){c.q.visible=!!p.on;[c.i.cy,c.i.H]=p.on?[p.cy,p.H]:c.h0}rd.shadowMap.needsUpdate=true};
